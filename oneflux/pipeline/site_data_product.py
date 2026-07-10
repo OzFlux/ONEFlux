@@ -74,7 +74,7 @@ def add_year_records(data, res, year):
             extra_recs = (8784 if calendar.isleap(year) else 8760)
             record_interval = 60
         f = datetime(year, 1, 1, 0, 0)
-        timestamps_start = [(f + timedelta(minutes=i * record_interval)) for i in xrange(0, extra_recs)]
+        timestamps_start = [(f + timedelta(minutes=i * record_interval)) for i in range(0, extra_recs)]
         timestamps_end = [(i + timedelta(minutes=record_interval)) for i in timestamps_start]
         new_data = numpy.empty(data.size + extra_recs, dtype=data.dtype.descr)
         new_data.fill(-9999)
@@ -89,7 +89,7 @@ def add_year_records(data, res, year):
     elif res == 'dd':
         extra_recs = (366 if calendar.isleap(year) else 365)
         f = datetime(year, 1, 1)
-        timestamps = [(f + timedelta(days=i)) for i in xrange(0, extra_recs)]
+        timestamps = [(f + timedelta(days=i)) for i in range(0, extra_recs)]
         new_data = numpy.empty(data.size + extra_recs, dtype=data.dtype.descr)
         new_data.fill(-9999)
         if prepend:
@@ -101,7 +101,7 @@ def add_year_records(data, res, year):
     elif res == 'ww':
         extra_recs = 52
         f = datetime(year, 1, 1, 0, 0)
-        timestamps_start = [(f + timedelta(days=i * 7)) for i in xrange(0, extra_recs)]
+        timestamps_start = [(f + timedelta(days=i * 7)) for i in range(0, extra_recs)]
         timestamps_end = [(i + timedelta(days=6)) for i in timestamps_start]
         timestamps_end[-1] = datetime(year, 12, 31, 0, 0)
         new_data = numpy.empty(data.size + extra_recs, dtype=data.dtype.descr)
@@ -116,7 +116,7 @@ def add_year_records(data, res, year):
             new_data[:data.size] = data[:]
     elif res == 'mm':
         extra_recs = 12
-        timestamps = [(datetime(year, i + 1, 1)) for i in xrange(0, extra_recs)]
+        timestamps = [(datetime(year, i + 1, 1)) for i in range(0, extra_recs)]
         new_data = numpy.empty(data.size + extra_recs, dtype=data.dtype.descr)
         new_data.fill(-9999)
         if prepend:
@@ -127,7 +127,7 @@ def add_year_records(data, res, year):
             new_data[:data.size] = data[:]
     elif res == 'yy':
         extra_recs = 1
-        timestamps = [(datetime(year, 1, 1)) for i in xrange(0, extra_recs)]
+        timestamps = [(datetime(year, 1, 1)) for i in range(0, extra_recs)]
         new_data = numpy.empty(data.size + extra_recs, dtype=data.dtype.descr)
         new_data.fill(-9999)
         if prepend:
@@ -502,7 +502,7 @@ def aggregate_qcdata(qcdata):
         curr_rec = first_rec
         last_rec = first_rec + recs_ww
         f = datetime(year, 1, 1, 0, 0)
-        data_ww['TIMESTAMP_START'][first_rec:last_rec] = [(f + timedelta(days=i * 7)).strftime('%Y%m%d') for i in xrange(0, recs_ww)]
+        data_ww['TIMESTAMP_START'][first_rec:last_rec] = [(f + timedelta(days=i * 7)).strftime('%Y%m%d') for i in range(0, recs_ww)]
         data_ww['TIMESTAMP_END'][first_rec:last_rec] = [(datetime.strptime(i, '%Y%m%d') + timedelta(days=6)).strftime('%Y%m%d') for i in data_ww['TIMESTAMP_START'][first_rec:last_rec]]
         data_ww['TIMESTAMP_END'][last_rec - 1] = datetime(year, 12, 31, 0, 0).strftime('%Y%m%d')
         while curr_rec < last_rec:
@@ -604,7 +604,7 @@ def load_meteo(siteid, ddir, resolution):
     if swc_vars:
         log.debug("Found {n} SWC variables ({v}) for {s}, checking ranges".format(n=len(swc_vars), v=str(swc_vars), s=siteid))
         first_y, last_y = int(data[ts_label][0][:4]), int(data[ts_label][-1][:4])
-        list_y = range(first_y, last_y + 1)
+        list_y = list(range(first_y, last_y + 1))
         for swc_var_label in swc_vars:
             not_missing_mask = data[swc_var_label] > -9999
             for year in list_y:
@@ -644,7 +644,7 @@ def load_nee(siteid, ddir, resolution):
         else: raise ONEFluxError('Cannot find doy_str: {t}'.format(t=nee.dtype.names))
         timestamp_ts = [datetime.strptime(i, "%Y%m%d") for i in nee['TIMESTAMP']]
         year_ls = [str(i.year) for i in timestamp_ts]
-        timestamp_doy = [datetime.strptime(year_ls[i] + str(nee[doy_str][i]), "%Y%j") for i in xrange(nee.size)]
+        timestamp_doy = [datetime.strptime(year_ls[i] + str(nee[doy_str][i]), "%Y%j") for i in range(nee.size)]
         if timestamp_ts != timestamp_doy:
             log.info("Fixing DD timestamp bug for: {f}".format(f=filename))
             nee['TIMESTAMP'][:] = [i.strftime("%Y%m%d") for i in timestamp_doy]
@@ -1122,7 +1122,7 @@ def filter_long_gaps(data, qc_threshold=2, window_size=15*48, minimum_gap=5*48, 
     ftimestamp = {}
     ftimestamp_cut_mask = numpy.zeros(data.size, dtype=bool) # for _CUT_REF filtering, start with all False
     ftimestamp_vut_mask = numpy.zeros(data.size, dtype=bool) # for _VUT_REF filtering, start with all False    
-    for qcv, var_list in VARIABLES_DONOT_GAPFILL_LONG.iteritems():
+    for qcv, var_list in VARIABLES_DONOT_GAPFILL_LONG.items():
         log.debug('QC variable {q}: start cleaning long gaps'.format(q=qcv))
         if qcv not in data.dtype.names:
             log.warning('QC variable {q} not part of this temporal resolution, skipping'.format(q=qcv))
@@ -1214,7 +1214,7 @@ def generate_agg_timestamp_mask(ftimestamp, data, resolution='dd'):
     '''
     timelabels = [i[0] for i in TIMESTAMP_DTYPE_BY_RESOLUTION[resolution]]
     fmasked = {}
-    for qcv, t in ftimestamp.iteritems():
+    for qcv, t in ftimestamp.items():
         log.debug('QC variable {q}, processing aggregation {v}, filtering {n} records from HH/HR resolution'.format(q=qcv, v=resolution, n=len(t)))
         if len(t) > 0:
             if (resolution == 'dd') or (resolution == 'ww'):
@@ -1373,7 +1373,7 @@ def run_site(siteid,
         elif (output_resolution == 'DD') or (output_resolution == 'WW') or (output_resolution == 'MM') or (output_resolution == 'YY'):
             res_masks = generate_agg_timestamp_mask(ftimestamp=ftimestamp, data=output_data, resolution=resolution)
             # restore "missing" to long gaps in data variables based on masks
-            for qcv, fmask in res_masks.iteritems():
+            for qcv, fmask in res_masks.items():
                 for var in VARIABLES_DONOT_GAPFILL_LONG[qcv]:
                     # TODO: handle _REF RECO/GPP (from AUX) and _MEAN (from intersection of _XX percentiles)
                     if var not in output_data.dtype.names:
@@ -1382,7 +1382,7 @@ def run_site(siteid,
                     log.debug('QC variable {q}, data variable {v}, resolution {r}: assigning -9999'.format(q=qcv, v=var, r=resolution))
                     output_data[var][fmask] = -9999.9
             # restore "missing" to long gaps for QC flag variables based on masks
-            for qcv, fmask in res_masks.iteritems():
+            for qcv, fmask in res_masks.items():
                 log.debug('QC variable {q}, resolution {r}: assigning -9999'.format(q=qcv, r=resolution))
                 output_data[qcv][fmask] = -9999.9
 

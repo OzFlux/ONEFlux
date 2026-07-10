@@ -69,7 +69,7 @@ from oneflux.pipeline.common import METEO_INFO, NEE_INFO, NEEDIR_PATTERN, NEE_PE
                                      NEE_PERC_USTAR_CUT, NEE_PERC_USTAR_VUT_PATTERN, NEE_PERC_USTAR_VUT, \
                                      UNC_INFO, UNC_INFO_ALT, PRODFILE_AUX_TEMPLATE, RESOLUTION_LIST, \
                                      MPDIR, CPDIR, test_pattern
-from __builtin__ import enumerate
+from builtins import enumerate
 
 log = logging.getLogger(__name__)
 
@@ -294,7 +294,7 @@ def generate_nee(datadir, siteid, sitedir, first_year, last_year, version_data, 
 #        else:
 #            log.error("{s}: alternate USTAR CUT percentiles file NOT found: {f}".format(s=siteid, f=alt_nee_perc_ustar_cut))
 
-    year_range = range(int(first_year), int(last_year) + 1)
+    year_range = list(range(int(first_year), int(last_year) + 1))
 
     ### process NEE USTAR CUT
     nee_perc_ustar_cut_values = load_ustar_cut(siteid=siteid, sitedir=sitedir, first_year=first_year, last_year=last_year, nee_perc_ustar_cut_template=nee_perc_ustar_cut_template)
@@ -303,7 +303,7 @@ def generate_nee(datadir, siteid, sitedir, first_year, last_year, version_data, 
     nee_perc_ustar_vut_values = load_ustar_vut(siteid=siteid, sitedir=sitedir, year_range=year_range, nee_perc_ustar_vut_template=nee_perc_ustar_vut_template)
 
     # process NEE, RECO, and GPP info
-    u50_ustar_perc = dict({'CUT':nee_perc_ustar_cut_values['50.00']}.items() + {year:threshold['50.00'] for year, threshold in nee_perc_ustar_vut_values.iteritems()}.items())
+    u50_ustar_perc = dict(list({'CUT':nee_perc_ustar_cut_values['50.00']}.items()) + list({year:threshold['50.00'] for year, threshold in nee_perc_ustar_vut_values.items()}.items()))
     nee_ref_ustar_perc = {i:{} for i in RESOLUTION_LIST}
     unc_ref_ustar_perc = {}
     if not nt_skip:
@@ -344,12 +344,12 @@ def generate_nee(datadir, siteid, sitedir, first_year, last_year, version_data, 
                         raise ONEFluxError("{s}: Unknown NEE VUT REF percentile/threshold entry in file:line: '{f}:{l}'".format(s=siteid, f=nee_info, l=line.strip()))
                     threshold = line.strip().lower().split('ustar percentile')[1].strip().split()[0].strip()
                     ustar = nee_perc_ustar_vut_values[year][threshold]
-                if nee_ref_ustar_perc[res].has_key(year):
+                if year in nee_ref_ustar_perc[res]:
                     raise ONEFluxError("{s} duplicated entry for NEE REF VUT USTAR: {f}".format(s=siteid, f=nee_info))
                 else:
                     nee_ref_ustar_perc[res][year] = (threshold, ustar)
                 if year_extra:
-                    if nee_ref_ustar_perc[res].has_key(year_extra):
+                    if year_extra in nee_ref_ustar_perc[res]:
                         raise ONEFluxError("{s} duplicated entry for NEE REF VUT USTAR: {f}".format(s=siteid, f=nee_info))
                     else:
                         nee_ref_ustar_perc[res][year_extra] = (threshold, ustar)
@@ -369,7 +369,7 @@ def generate_nee(datadir, siteid, sitedir, first_year, last_year, version_data, 
                         ustar = '-9999'
                     else:
                         ustar = nee_perc_ustar_cut_values[threshold]
-                if nee_ref_ustar_perc[res].has_key('CUT'):
+                if 'CUT' in nee_ref_ustar_perc[res]:
                     raise ONEFluxError("{s} duplicated entry for NEE REF CUT USTAR: {f}".format(s=siteid, f=nee_info))
                 else:
                     nee_ref_ustar_perc[res]['CUT'] = (threshold, ustar)
@@ -444,13 +444,13 @@ def generate_nee(datadir, siteid, sitedir, first_year, last_year, version_data, 
                         if threshold == '-9999': # VUT execution failed
                             ustar = '-9999'
                         else:
-                            ustar = (nee_perc_ustar_vut_values[year][threshold] if nee_perc_ustar_vut_values.has_key(year) else -9999)
-                    if unc_ref_ustar_perc[key][res].has_key(year):
+                            ustar = (nee_perc_ustar_vut_values[year][threshold] if year in nee_perc_ustar_vut_values else -9999)
+                    if year in unc_ref_ustar_perc[key][res]:
                         raise ONEFluxError("{s} duplicated entry for {v} REF VUT USTAR: {f}".format(s=siteid, f=nee_info, v=variable))
                     else:
                         unc_ref_ustar_perc[key][res][year] = (threshold, ustar)
                     if year_extra:
-                        if unc_ref_ustar_perc[key][res].has_key(year_extra):
+                        if year_extra in unc_ref_ustar_perc[key][res]:
                             raise ONEFluxError("{s} duplicated entry for RECO/GPP REF VUT USTAR: {f}".format(s=siteid, f=nee_info))
                         else:
                             unc_ref_ustar_perc[key][res][year_extra] = (threshold, ustar)
@@ -470,7 +470,7 @@ def generate_nee(datadir, siteid, sitedir, first_year, last_year, version_data, 
                             ustar = '-9999'
                         else:
                             ustar = nee_perc_ustar_cut_values[threshold]
-                    if unc_ref_ustar_perc[key][res].has_key('CUT'):
+                    if 'CUT' in unc_ref_ustar_perc[key][res]:
                         raise ONEFluxError("{s} duplicated entry for {v} REF CUT USTAR: {f}".format(s=siteid, f=nee_info, v=variable))
                     else:
                         unc_ref_ustar_perc[key][res]['CUT'] = (threshold, ustar)

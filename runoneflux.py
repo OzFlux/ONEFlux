@@ -104,10 +104,10 @@ if __name__ == '__main__':
                          var_info_file=args.var_info_file, bif_other_file_list=args.bif_other_file_list,
                          logfile=args.logfile, steps={'nt_skip': args.nt_skip, 'dt_skip': args.dt_skip})
         elif args.command == 'partition_nt':
-            run_partition_nt(datadir=args.datadir, siteid=args.siteid, sitedir=args.sitedir, years_to_compare=range(firstyear, lastyear + 1),
+            run_partition_nt(datadir=args.datadir, siteid=args.siteid, sitedir=args.sitedir, years_to_compare=list(range(firstyear, lastyear + 1)),
                              py_remove_old=args.forcepy, prod_to_compare=prod, perc_to_compare=perc)
         elif args.command == 'partition_dt':
-            run_partition_dt(datadir=args.datadir, siteid=args.siteid, sitedir=args.sitedir, years_to_compare=range(firstyear, lastyear + 1),
+            run_partition_dt(datadir=args.datadir, siteid=args.siteid, sitedir=args.sitedir, years_to_compare=list(range(firstyear, lastyear + 1)),
                              py_remove_old=args.forcepy, prod_to_compare=prod, perc_to_compare=perc)
         else:
             raise ONEFluxError("Unknown command: {c}".format(c=args.command))

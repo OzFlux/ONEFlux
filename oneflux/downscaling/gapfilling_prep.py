@@ -82,7 +82,7 @@ def gapfilling(file_config):
     id_snow=8
     
     log.debug('Treatment for site: {s}'.format(s=dict_config['Site']))
-    for k,v in dict_config.items():
+    for k,v in list(dict_config.items()):
         log.debug('Entry [{k}] = {v}'.format(k=k, v=v))
 
     clim_dict = read_ERA5_da_clusterFR(dict_config['Site'],year_start=dict_config['FirstY'],year_end=dict_config['LastY'],
@@ -109,8 +109,8 @@ def gapfilling(file_config):
     weather=read_weather_papale(dict_config['name_path_weather'],dict_config['Site'],1,dict_config['timeres'],str(year))
     julian=[]
     year_length=[]
-    julian.extend((range(len(weather[0]))+N.ones(1)/2.)/N.array(24./dict_config['timeres']))
-    year_length.extend(range(len(weather[0]))*N.array(0.)+N.array(len(weather[0])/(24./dict_config['timeres'])))
+    julian.extend((list(range(len(weather[0])))+N.ones(1)/2.)/N.array(24./dict_config['timeres']))
+    year_length.extend(list(range(len(weather[0])))*N.array(0.)+N.array(len(weather[0])/(24./dict_config['timeres'])))
     
     for j in range(dict_config['LastY']-dict_config['FirstY']):
        year=dict_config['FirstY']+j+1
@@ -118,8 +118,8 @@ def gapfilling(file_config):
        weather_year=read_weather_papale(dict_config['name_path_weather'],dict_config['Site'],1,dict_config['timeres'],str(year))
        for k in range(len(weather_year)):      
           weather[k].extend(weather_year[k])
-       julian.extend((range(len(weather_year[0]))+N.ones(1)/2.)/N.array(24./dict_config['timeres']))
-       year_length.extend(range(len(weather_year[0]))*N.array(0.)+len(weather_year[0])/(24./dict_config['timeres']))
+       julian.extend((list(range(len(weather_year[0])))+N.ones(1)/2.)/N.array(24./dict_config['timeres']))
+       year_length.extend(list(range(len(weather_year[0])))*N.array(0.)+len(weather_year[0])/(24./dict_config['timeres']))
     
     for k in range(len(weather)):
        weather[k]=N.array(weather[k],float)

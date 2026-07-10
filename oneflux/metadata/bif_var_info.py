@@ -144,20 +144,20 @@ def getFirstValidFrom00fp(dir_00_fp):
                     if col =='des_file':
                         continue
                     df.loc[(df[col] < -9990),col] = numpy.NaN
-                    if not col in dict_02.keys():
+                    if not col in list(dict_02.keys()):
                         dict_02[col] = []
                     dict_02[col].append(df[['TIMESTAMP_START',col]])#,'file','des_file'
                     if col == 'NEE':
                         for col_1 in ['FC','SC']:
                             log.info('duplicates NEE info as %s' % col_1)
-                            if not col_1 in dict_02.keys():
+                            if not col_1 in list(dict_02.keys()):
                                 dict_02[col_1] = []
                             dict_02[col_1].append(df[['TIMESTAMP_START',col]])#,'file','des_file'
                         
     # concat years and get first valid value
     firstValid = {'variable': [], 'TIMESTAMP_START': []}
     data_ts = []
-    for k1,v1 in dict_02.items():
+    for k1,v1 in list(dict_02.items()):
         log.info('merge datasets of the variable: %s' % k1)
         v1 = pd.concat(v1,ignore_index=True)
         v1.sort_values(by = ['TIMESTAMP_START'],inplace=True)
@@ -795,8 +795,8 @@ def run_var_info(zipfilename, path_file_varinfo=None, path_file_data=None, path_
                 df_data_grp_tmp.drop_duplicates(inplace=True)
                 df_data_grp_tmp.reset_index(inplace=True)
                 for tmpQ in df_data_grp_tmp.index:
-                    nr_keys = len(df_varinfo1.keys())
-                    if not 'k%d' % nr_keys in df_varinfo1.keys():
+                    nr_keys = len(list(df_varinfo1.keys()))
+                    if not 'k%d' % nr_keys in list(df_varinfo1.keys()):
                         df_varinfo1['k%d' % nr_keys] = df_data_grp_tmp.loc[tmpQ]
                 break
             #end for grp_members in members_s: # check members in varinfo
@@ -827,11 +827,11 @@ def run_var_info(zipfilename, path_file_varinfo=None, path_file_data=None, path_
             #    TIMESTAMP_START     TA__cal
             # 0     202306010000  6000000014
             for tmpQ in df_data_grp_tmp.index:
-                nr_keys = len(df_varinfo1.keys())
-                if not 'k%d' % nr_keys in df_varinfo1.keys():
+                nr_keys = len(list(df_varinfo1.keys()))
+                if not 'k%d' % nr_keys in list(df_varinfo1.keys()):
                     df_varinfo1['k%d' % nr_keys] = df_data_grp_tmp.loc[tmpQ]
             
-        for kz,idx_q in df_varinfo1.items():
+        for kz,idx_q in list(df_varinfo1.items()):
             temp_df_varinfo_all = []
             temp_df_varinfo_all_original = []
             if isinstance(df_data_grp_tmp.loc[tmpQ],pd.Series):

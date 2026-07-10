@@ -44,9 +44,9 @@ log = logging.getLogger(__name__)
 
 STRTEST_STANDARD = ['TIMESTAMP', 'TIMESTAMP_START', 'TIMESTAMP_END']
 INTTEST_STANDARD = {}
-NFULL_D = {k.lower():v for k, v in FULL_D.iteritems()}
+NFULL_D = {k.lower():v for k, v in FULL_D.items()}
 
-for res, l in INTTEST.iteritems():
+for res, l in INTTEST.items():
     nl = []
     for item in l:
         nitem = NFULL_D.get(item, None)
@@ -144,11 +144,11 @@ def plot_nee_unc(hh, dd, ww, mm, yy, title='', width=10, height=25, filename='ne
             hh_axis.fill_between(ts, r['data1'], r['data2'], color=r['color'], facecolor=r['color'], edgecolor=r['color'], alpha=r['alpha'], label=r['label'])
         for l in lines:
             hh_axis.plot_date(ts, l['data'], linestyle='', linewidth=1.5, marker='.', markersize=1, color=l['color'], alpha=r['alpha'], label=l['label'])
-        if hh.has_key('ranges2'):
+        if 'ranges2' in hh:
             ranges = hh['ranges2']
             for r in ranges:
                 hh_axis.fill_between(ts, r['data1'], r['data2'], color=r['color'], facecolor=r['color'], edgecolor=r['color'], alpha=r['alpha'], label=r['label'])
-        if hh.has_key('lines2'):
+        if 'lines2' in hh:
             lines = hh['lines2']
             for l in lines:
                 hh_axis.plot_date(ts, l['data'], linestyle='', linewidth=1.5, marker='.', markersize=1, color=l['color'], alpha=r['alpha'], label=l['label'])
@@ -183,11 +183,11 @@ def plot_nee_unc(hh, dd, ww, mm, yy, title='', width=10, height=25, filename='ne
             dd_axis.fill_between(ts, r['data1'], r['data2'], color=r['color'], facecolor=r['color'], edgecolor=r['color'], alpha=r['alpha'], label=r['label'])
         for l in lines:
             dd_axis.plot_date(ts, l['data'], linestyle='', linewidth=1.5, marker='.', markersize=2, color=l['color'], alpha=r['alpha'], label=l['label'])
-        if dd.has_key('ranges2'):
+        if 'ranges2' in dd:
             ranges = dd['ranges2']
             for r in ranges:
                 dd_axis.fill_between(ts, r['data1'], r['data2'], color=r['color'], facecolor=r['color'], edgecolor=r['color'], alpha=r['alpha'], label=r['label'])
-        if dd.has_key('lines2'):
+        if 'lines2' in dd:
             lines = dd['lines2']
             for l in lines:
                 dd_axis.plot_date(ts, l['data'], linestyle='', linewidth=1.5, marker='.', markersize=2, color=l['color'], alpha=r['alpha'], label=l['label'])
@@ -222,11 +222,11 @@ def plot_nee_unc(hh, dd, ww, mm, yy, title='', width=10, height=25, filename='ne
             ww_axis.fill_between(ts, r['data1'], r['data2'], color=r['color'], facecolor=r['color'], edgecolor=r['color'], alpha=r['alpha'], label=r['label'])
         for l in lines:
             ww_axis.plot_date(ts, l['data'], linestyle='-', linewidth=1.5, marker='', markersize=2, color=l['color'], alpha=r['alpha'], label=l['label'])
-        if ww.has_key('ranges2'):
+        if 'ranges2' in ww:
             ranges = ww['ranges2']
             for r in ranges:
                 ww_axis.fill_between(ts, r['data1'], r['data2'], color=r['color'], facecolor=r['color'], edgecolor=r['color'], alpha=r['alpha'], label=r['label'])
-        if ww.has_key('lines2'):
+        if 'lines2' in ww:
             lines = ww['lines2']
             for l in lines:
                 ww_axis.plot_date(ts, l['data'], linestyle='-', linewidth=1.5, marker='', markersize=2, color=l['color'], alpha=r['alpha'], label=l['label'])
@@ -261,11 +261,11 @@ def plot_nee_unc(hh, dd, ww, mm, yy, title='', width=10, height=25, filename='ne
             mm_axis.fill_between(ts, r['data1'], r['data2'], color=r['color'], facecolor=r['color'], edgecolor=r['color'], alpha=r['alpha'], label=r['label'])
         for l in lines:
             mm_axis.plot_date(ts, l['data'], linestyle='-', linewidth=1.5, marker='', markersize=4, color=l['color'], alpha=r['alpha'], label=l['label'])
-        if mm.has_key('ranges2'):
+        if 'ranges2' in mm:
             ranges = mm['ranges2']
             for r in ranges:
                 mm_axis.fill_between(ts, r['data1'], r['data2'], color=r['color'], facecolor=r['color'], edgecolor=r['color'], alpha=r['alpha'], label=r['label'])
-        if mm.has_key('lines2'):
+        if 'lines2' in mm:
             lines = mm['lines2']
             for l in lines:
                 mm_axis.plot_date(ts, l['data'], linestyle='-', linewidth=1.5, marker='', markersize=4, color=l['color'], alpha=r['alpha'], label=l['label'])
@@ -302,11 +302,11 @@ def plot_nee_unc(hh, dd, ww, mm, yy, title='', width=10, height=25, filename='ne
             yy_axis.fill_between(ts, r['data1'], r['data2'], color=r['color'], facecolor=r['color'], edgecolor=r['color'], alpha=r['alpha'], label=r['label'])
         for l in lines:
             yy_axis.plot_date(ts, l['data'], linestyle='-', linewidth=1.5, marker='', markersize=4, color=l['color'], alpha=r['alpha'], label=l['label'])
-        if yy.has_key('ranges2'):
+        if 'ranges2' in yy:
             ranges = yy['ranges2']
             for r in ranges:
                 yy_axis.fill_between(ts, r['data1'], r['data2'], color=r['color'], facecolor=r['color'], edgecolor=r['color'], alpha=r['alpha'], label=r['label'])
-        if yy.has_key('lines2'):
+        if 'lines2' in yy:
             lines = yy['lines2']
             for l in lines:
                 yy_axis.plot_date(ts, l['data'], linestyle='-', linewidth=1.5, marker='', markersize=4, color=l['color'], alpha=r['alpha'], label=l['label'])
@@ -342,7 +342,7 @@ def gen_site_plots(siteid, sitedir, version_data, version_processing, pipeline=N
         (nt_skip, dt_skip) = (pipeline.nt_skip, pipeline.dt_skip)
 
     first_year, last_year = load_years(siteid=siteid, sitedir=sitedir, version_data=version_data, version_processing=version_processing, prodfile_years_template=prodfile_years_template)
-    year_range = range(int(first_year), int(last_year) + 1)
+    year_range = list(range(int(first_year), int(last_year) + 1))
 
     hh_filename = prodfile_template.format(s=siteid, sd=sitedir, g=FULLSET_STR, r='HH', fy=first_year, ly=last_year, vd=version_data, vp=version_processing)
     if not os.path.isfile(hh_filename):

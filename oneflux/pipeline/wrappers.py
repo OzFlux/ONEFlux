@@ -97,11 +97,11 @@ class Pipeline(object):
 
         self.valid_attribute_labels = ['data_dir', 'tool_dir', 'data_dir_main', 'prod_to_compare', 'perc_to_compare', 'first_year', 'last_year']
         for driver in self.driver_classes:
-            labels = [k.lower() for k, v in driver.__dict__.iteritems() if ((not callable(v)) and (not k.startswith('_')))]
+            labels = [k.lower() for k, v in driver.__dict__.items() if ((not callable(v)) and (not k.startswith('_')))]
             self.valid_attribute_labels.extend(labels)
-        labels = [k.lower() for k, v in Pipeline.__dict__.iteritems() if ((not callable(v)) and (not k.startswith('_')))]
+        labels = [k.lower() for k, v in Pipeline.__dict__.items() if ((not callable(v)) and (not k.startswith('_')))]
         self.valid_attribute_labels.extend(labels)
-        for k in self.configs.keys():
+        for k in list(self.configs.keys()):
             if k not in self.valid_attribute_labels:
                 log.error("Pipeline: unknown config attribute: '{p}'".format(p=k))
         self.first_year = self.configs.get('first_year', None)
@@ -600,7 +600,7 @@ class PipelineQCAutoConvert(object):
                         self.qc_auto_convert_files_to_convert.append(match_fname)
                         continue
                     for h in headers:
-                        if h not in QC_FULL_DIRECT_D.keys():
+                        if h not in list(QC_FULL_DIRECT_D.keys()):
                             self.qc_auto_convert_files_to_convert.append(match_fname)
                             break
 
@@ -1577,7 +1577,7 @@ class PipelineNEEPartitionNT(object):
                 run_partition_nt(datadir=self.pipeline.data_dir_main,
                                 siteid=self.pipeline.siteid,
                                 sitedir=self.pipeline.site_dir,
-                                years_to_compare=range(self.pipeline.first_year, self.pipeline.last_year + 1),
+                                years_to_compare=list(range(self.pipeline.first_year, self.pipeline.last_year + 1)),
                                 py_remove_old=False,
                                 prod_to_compare=self.prod_to_compare,
                                 perc_to_compare=self.perc_to_compare,)
@@ -1682,7 +1682,7 @@ class PipelineNEEPartitionDT(object):
                     run_partition_dt(datadir=self.pipeline.data_dir_main,
                                     siteid=self.pipeline.siteid,
                                     sitedir=self.pipeline.site_dir,
-                                    years_to_compare=range(self.pipeline.first_year, self.pipeline.last_year + 1),
+                                    years_to_compare=list(range(self.pipeline.first_year, self.pipeline.last_year + 1)),
                                     py_remove_old=False,
                                     prod_to_compare=self.prod_to_compare,
                                     perc_to_compare=self.perc_to_compare,)
