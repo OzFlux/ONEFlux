@@ -1,0 +1,11 @@
+name: oneflux-py3
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - numpy>=1.24.0
+  - scipy>=0.17.0
+  - matplotlib>=1.5.1
+  - statsmodels>=0.8.0
+  - pandas  # Added explicitly as ONEFlux wrappers heavily utilize it (e.g., in bif_var_info.py)

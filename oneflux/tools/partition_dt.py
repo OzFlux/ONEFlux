@@ -2,7 +2,7 @@
 oneflux.tools.partition_dt
 
 For license information:
-see LICENSE file or headers in oneflux.__init__.py 
+see LICENSE file or headers in oneflux.__init__.py
 
 Execution controller module for DT partitioning method
 
@@ -84,7 +84,11 @@ def load_outputs(filename, delimiter=',', skip_header=1, is_not_hourly=True, wit
     dtype = [(i, ('a25' if i.lower() in STRING_HEADERS else FLOAT_PREC)) for i in headers]
     vfill = [('' if i.lower() in STRING_HEADERS else numpy.NaN) for i in headers]
 
-    data = numpy.genfromtxt(fname=filename, dtype=dtype, names=headers, delimiter=delimiter, skip_header=skip_header, comments=';;;', missing_values="-9999,-9999.0,-6999,-6999.0,-1.#IND000, ", usemask=True)
+    # 20260711 PRI added encoding='utf-8'
+    data = numpy.genfromtxt(fname=filename, dtype=dtype, names=headers, delimiter=delimiter,
+                            skip_header=skip_header, comments=';;;',
+                            missing_values="-9999,-9999.0,-6999,-6999.0,-1.#IND000, ",
+                            usemask=True, encoding='utf-8')
     data = numpy.ma.filled(data, vfill)
 
     timestamp_list = []
@@ -138,7 +142,7 @@ def run_partition_dt(datadir, siteid, sitedir, years_to_compare,
     :type filename_template: str
     :param prod_to_compare: list of products to compare ('c', 'y') - CUT/VUT
     :type prod_to_compare: list
-    :param perc_to_compare: list of percentiles to compare ('1.25', '3.75', ..., '50', ..., '96.25', '98.75') 
+    :param perc_to_compare: list of percentiles to compare ('1.25', '3.75', ..., '50', ..., '96.25', '98.75')
     :type perc_to_compare: list
     :param py_remove_old: if True, removes old python partitioning results (after backup), file has to be missing for run
     :type py_remove_old: bool

@@ -27,7 +27,10 @@ matplotlib.rcParams['path.simplify'] = False  # removes smoothing, force plottin
 #matplotlib.use('macosx')
 
 from datetime import datetime
-from scipy import integrate, interpolate, stats, polyfit, polyval
+#from scipy import integrate, interpolate, stats, polyfit, polyval
+# 20260710 PRI polyfit and polyval moved to numpy
+from scipy import integrate, interpolate, stats
+from numpy import polyfit, polyval
 from matplotlib.backends.backend_agg import FigureCanvasAgg as FigureCanvas
 from matplotlib.figure import Figure
 from matplotlib import pyplot, gridspec, dates, ticker
@@ -101,7 +104,10 @@ def load_data_file(filename, resolution):
     headers = get_headers(filename=filename)
     dtype = [(h, get_dtype(h, resolution)) for h in headers]
     fill_values = [get_fill_value(dtype=d[1]) for d in dtype]
-    data = numpy.genfromtxt(fname=filename, dtype=dtype, names=True, delimiter=",", skip_header=0, missing_values='-9999,-9999.0,-6999,-6999.0, ', usemask=True)
+    # 20260711 PRI added encoding='utf-8'
+    data = numpy.genfromtxt(fname=filename, dtype=dtype, names=True, delimiter=",",
+                            skip_header=0, missing_values='-9999,-9999.0,-6999,-6999.0, ',
+                            usemask=True, encoding='utf-8')
     data = numpy.atleast_1d(data)
     return numpy.ma.filled(data, fill_values)
 

@@ -2,7 +2,7 @@
 oneflux.pipeline.site_data_product
 
 For license information:
-see LICENSE file or headers in oneflux.__init__.py 
+see LICENSE file or headers in oneflux.__init__.py
 
 Generation of data products in final format from standard internal processing format
 
@@ -143,7 +143,7 @@ def add_year_records(data, res, year):
 def save_csv_txt(filename, data, delimiter=',', newline='\n', header=None):
     """
     Save procedure for properly handling missing values (from fpp.formats.common.py)
-    
+
     :param filename: name of file to be written (overwrites if exists)
     :type filename: str
     :param data: data array
@@ -226,7 +226,9 @@ def _load_data(filename, resolution, headers=None, skip_header=0):
     if headers is None:
         headers = get_headers(filename=filename)
     dtype = [(h, get_dtype(h, resolution)) for h in headers]
-    data = numpy.genfromtxt(fname=filename, dtype=dtype, names=True, delimiter=",", skip_header=skip_header, usemask=False)
+    # 20260711 PRI added encoding='utf-8'
+    data = numpy.genfromtxt(fname=filename, dtype=dtype, names=True, delimiter=",", skip_header=skip_header,
+                            usemask=False, encoding='utf-8')
     data = numpy.atleast_1d(data)
 
     if resolution == 'hh':
@@ -415,7 +417,7 @@ def merge_qcdata(qcdata, output):
 def merge_qcdata_res(qcdata, output, res):
     """
     Merges QC Data at resolutions other than HH (DD, WW, MM, YY)
-    
+
     :param qcdata: QC Data array
     :type qcdata: numpy.recarray
     :param output: Output Data array
@@ -451,7 +453,7 @@ def merge_qcdata_res(qcdata, output, res):
 def aggregate_qcdata(qcdata):
     """
     Create DD, WW, MM, and YY aggregations for QC Data from HH
-    
+
     :param qcdata: QC Data array
     :type qcdata: numpy.recarray
     """
@@ -477,7 +479,8 @@ def aggregate_qcdata(qcdata):
             log.debug("Aggregating day {d}".format(d=curr_idx))
         dd = curr_ts.strftime('%Y%m%d')
         data_dd['TIMESTAMP'][curr_idx] = dd
-        mask_dd = numpy.char.startswith(qcdata['TIMESTAMP_START'], dd)
+        #mask_dd = numpy.char.startswith(qcdata['TIMESTAMP_START'], dd)
+        mask_dd = numpy.char.startswith(qcdata['TIMESTAMP_START'], dd.encode('utf-8'))
         for vlabel, _ in dtype:
             values = qcdata[vlabel][mask_dd]
             perc = float(values[values > -9999].size) / float(values.size)
@@ -530,7 +533,8 @@ def aggregate_qcdata(qcdata):
     data_mm.fill(-9999)
     data_mm['TIMESTAMP'] = [str(y) + str(m).zfill(2) for y in range(first_y, last_y + 1) for m in range(1, recs_mm + 1)]
     for idx, mm in enumerate(data_mm['TIMESTAMP']):
-        mask_mm = numpy.char.startswith(data_dd['TIMESTAMP'], mm)
+        #mask_mm = numpy.char.startswith(data_dd['TIMESTAMP'], mm)
+        mask_mm = numpy.char.startswith(data_dd['TIMESTAMP'], mm.encode('utf-8'))
         for vlabel, _ in dtype:
             values = data_dd[vlabel][mask_mm]
             values_perc = data_dd[vlabel + PERC_LABEL][mask_mm]
@@ -551,7 +555,8 @@ def aggregate_qcdata(qcdata):
     data_yy.fill(-9999)
     data_yy['TIMESTAMP'] = [str(y) for y in range(first_y, last_y + 1)]
     for idx, yy in enumerate(data_yy['TIMESTAMP']):
-        mask_yy = numpy.char.startswith(data_dd['TIMESTAMP'], yy)
+        #mask_yy = numpy.char.startswith(data_dd['TIMESTAMP'], yy)
+        mask_yy = numpy.char.startswith(data_dd['TIMESTAMP'], yy.encode('utf-8'))
         for vlabel, _ in dtype:
             values = data_dd[vlabel][mask_yy]
             values_perc = data_dd[vlabel + PERC_LABEL][mask_yy]
@@ -608,7 +613,9 @@ def load_meteo(siteid, ddir, resolution):
         for swc_var_label in swc_vars:
             not_missing_mask = data[swc_var_label] > -9999
             for year in list_y:
-                mask = numpy.char.startswith(data[ts_label], str(year)) & not_missing_mask
+                #mask = numpy.char.startswith(data[ts_label], str(year)) & not_missing_mask
+                # 20260710 PRI strict typing
+                mask = numpy.char.startswith(data[ts_label], str(year).encode('utf-8')) & not_missing_mask
                 if mask.sum() > 0:
                     negative_count = (data[swc_var_label][mask] < 0).sum()
                     min_val, max_val = numpy.min(data[swc_var_label][mask]), numpy.max(data[swc_var_label][mask])
@@ -731,7 +738,7 @@ def merge_unc(dt_reco, dt_gpp, nt_reco, nt_gpp, resolution, nt_skip=False, dt_sk
         for dt in dt_gpp.dtype.descr:
             if dt[0] not in htype:
                 d['DT_' + dt[0]] = dt_gpp[dt[0]]
-    
+
     log.debug("Merged UNC headers: {h}".format(h=d.dtype.names))
     return d
 
@@ -861,7 +868,7 @@ def merge_arrays(meteo, energy, nee, unc, resolution, nt_skip=False, dt_skip=Fal
             else:
                 dtype_comp_labels.append(dt[0])
                 dtype_comp.append((dt[0], dt[1]))
-    
+
     if (not nt_skip) or (not dt_skip):
         for dt in unc.dtype.descr:
             if dt[0] not in htype:
@@ -892,7 +899,7 @@ def merge_arrays(meteo, energy, nee, unc, resolution, nt_skip=False, dt_skip=Fal
     for dt in nee.dtype.descr:
         if dt[0] not in htype:
             d[dt[0]] = nee[dt[0]]
-    
+
     if (not nt_skip) or (not dt_skip):
         for dt in unc.dtype.descr:
             if dt[0] not in htype:
@@ -932,7 +939,7 @@ def get_first_last_years(timestamps, first, last, error_str=''):
 
 def gen_stats_zip(filename_list, zipfilename, csv_processor='ICOS-ETC', zip_processor='LBL_AMP', ts_format="%Y-%m-%d %H:%M:%S"):
     """
-    Generate stats and zip file for file list 
+    Generate stats and zip file for file list
     # ZIP:  filename, fileSize, fileChecksum, fileCount, processor, createDate
     # CSV: zipfilename, filename, fileSize, fileChecksum,  processor, createDate
 
@@ -1001,7 +1008,15 @@ def check_lengths(siteid, meteo, energy, nee, unc, resolution, nt_skip=False, dt
     # check for complete-meteo vs flux-years-only meteo
     if meteo[meteo.dtype.names[0]][0] != energy[energy.dtype.names[0]][0] or meteo[meteo.dtype.names[0]][-1] != energy[energy.dtype.names[0]][-1]:
         log.info("METEO number of records differs from ENERGY, assuming complete meteo and removing extra records")
-        first, last = int(str(energy[energy.dtype.names[0]][0])[:4]), int(str(energy[energy.dtype.names[0]][-1])[:4])
+        #first, last = int(str(energy[energy.dtype.names[0]][0])[:4]), int(str(energy[energy.dtype.names[0]][-1])[:4])
+        # 20260711 PRI Python 2 to 3 bytes versus string decoding
+        # Extract the raw array elements first
+        raw_first = energy[energy.dtype.names[0]][0]
+        raw_last = energy[energy.dtype.names[0]][-1]
+        # Decode if they are bytes, otherwise treat as standard string, then slice and cast
+        first = int((raw_first.decode('utf-8') if hasattr(raw_first, 'decode') else str(raw_first))[:4])
+        last = int((raw_last.decode('utf-8') if hasattr(raw_last, 'decode') else str(raw_last))[:4])
+
         first_idx, last_idx = get_subset_idx(data=meteo, first=first, last=last)
         meteo = meteo[first_idx:last_idx + 1]
         if resolution == 'ww':
@@ -1040,15 +1055,15 @@ def get_indices_to_filter(qcdata, qc_threshold=2, window_size=15*48, minimum_gap
     qc_filtered = (qcdata > qc_threshold).astype(int)
 
     # prepare window array of 1s for convolution
-    conv_window = [1,] * window_size 
-    
+    conv_window = [1,] * window_size
+
     # create array counting how many of entries match condition
     # (low quality, i.e., qc values higher than threshold)
-    conv = numpy.convolve(qc_filtered, conv_window, mode='valid') 
-    
+    conv = numpy.convolve(qc_filtered, conv_window, mode='valid')
+
     # create array of start indices where number of entries match window size
     indices_start = numpy.where(conv == window_size)[0]
-    
+
     # create (start, end) pairs for windows
     indices = [numpy.arange(index, index + window_size) for index in indices_start]
 
@@ -1121,7 +1136,7 @@ def filter_long_gaps(data, qc_threshold=2, window_size=15*48, minimum_gap=5*48, 
     '''
     ftimestamp = {}
     ftimestamp_cut_mask = numpy.zeros(data.size, dtype=bool) # for _CUT_REF filtering, start with all False
-    ftimestamp_vut_mask = numpy.zeros(data.size, dtype=bool) # for _VUT_REF filtering, start with all False    
+    ftimestamp_vut_mask = numpy.zeros(data.size, dtype=bool) # for _VUT_REF filtering, start with all False
     for qcv, var_list in VARIABLES_DONOT_GAPFILL_LONG.items():
         log.debug('QC variable {q}: start cleaning long gaps'.format(q=qcv))
         if qcv not in data.dtype.names:
@@ -1165,13 +1180,13 @@ def filter_long_gaps(data, qc_threshold=2, window_size=15*48, minimum_gap=5*48, 
                     log.warning('Variable {v} is _DT variable and DT_SKIP is True, skipping'.format(v=var))
                 else:
                     raise ONEFluxError('Variable {v} expected to be present for QC variable {q} but not found'.format(v=var, q=qcv))
- 
+
         # restore "missing" to QC flags variables themselves;
         # note that there are no _NT/_DT QC variables, so no need to check for nt_skip/dt_skip here
         # TODO: confirm this is not being set to -9999 prior to being needed/used in later
         log.debug('QC variable (flag) {q}: assigning -9999'.format(q=qcv))
         data[qcv][fmask] = -9999.9
-    
+
     # TODO: same logic for skip as above needs to be applied here as well =================================
     # apply combined masks for MEAN _CUT_REF and _VUT_REF variables
     if 'NEE_CUT_MEAN' in data.dtype.names:
@@ -1226,9 +1241,9 @@ def generate_agg_timestamp_mask(ftimestamp, data, resolution='dd'):
                     timestamps_start = data[timelabels[0]]
                     timestamps_end = data[timelabels[1]]
                     tmask = (timestamps_start != timestamps_start)
-                    
+
                     # not ideal performance-wise, but <1,000 entries max so should be fine
-                    for ts in sliced:                        
+                    for ts in sliced:
                         nmask = (ts >= timestamps_start) & (ts <= timestamps_end)
                         tmask = (tmask | nmask)
                 fmasked[qcv] = tmask
@@ -1238,7 +1253,7 @@ def generate_agg_timestamp_mask(ftimestamp, data, resolution='dd'):
                 timestamps = data[timelabels[0]]
                 tmask = numpy.in1d(timestamps, sliced)
                 fmasked[qcv] = tmask
-            
+
             elif resolution == 'yy':
                 sliced = numpy.unique(slice_string_array(t, start=0, end=4))
                 timestamps = data[timelabels[0]]

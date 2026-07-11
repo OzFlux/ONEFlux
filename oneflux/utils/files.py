@@ -2,7 +2,7 @@
 oneflux.utils.files
 
 For license information:
-see LICENSE file or headers in oneflux.__init__.py 
+see LICENSE file or headers in oneflux.__init__.py
 
 File manipulation utilities
 
@@ -192,7 +192,9 @@ def compress_file(filename):
         _log.critical(msg)
         raise ONEFluxError(msg)
     try:
-        r = subprocess.call(['gzip', '-f', filename])
+        #r = subprocess.call(['gzip', '-f', filename])
+        # 20260710 PRI force text output as suggested by Gemini
+        r = subprocess.call(['gzip', '-f', filename], text=True)
         _log.debug("Compressing file '{d}'. Result: {o}".format(d=filename, o=('success' if r == 0 else "fail ({r})".format(r=r))))
     except subprocess.CalledProcessError as e:
         msg = "Problems compressing file '{d}'. Error: '{e}'".format(d=filename, e=str(e))
@@ -211,7 +213,9 @@ def run_command(cmd):
     """
     _log.debug('External command execution: {c}'.format(c=cmd))
     try:
-        sproc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        #sproc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        # 20260710 PRI force text output as suggested by Gemini
+        sproc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         stdout, stderr = sproc.communicate()
         exitcode = sproc.returncode
         if exitcode == 0:
@@ -359,7 +363,7 @@ def join_paths(a, *p):
 def file_exists_not_empty(filename,):
     """
     Tests if file exists and is not empty
-    
+
     :param filename: full path of file to be checked
     :type filename: str
     """

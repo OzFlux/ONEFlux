@@ -2,7 +2,7 @@
 oneflux.pipeline.wrappers
 
 For license information:
-see LICENSE file or headers in oneflux.__init__.py 
+see LICENSE file or headers in oneflux.__init__.py
 
 Pipeline execution controller wrappers
 
@@ -50,7 +50,7 @@ log = logging.getLogger(__name__)
 
 class Pipeline(object):
     '''
-    ONEFlux Pipeline execution controller class 
+    ONEFlux Pipeline execution controller class
     '''
     RECORD_INTERVAL = 'hh'
     VALIDATE_ON_CREATE = False
@@ -180,7 +180,7 @@ class Pipeline(object):
         self.era_first_timestamp_start = self.configs.get('era_first_timestamp_start', ERA_FIRST_TIMESTAMP_START)
         self.era_last_timestamp_start = self.configs.get('era_last_timestamp_start', ERA_LAST_TIMESTAMP_START)
         self.era_first_year = int(self.era_first_timestamp_start[:4])
-        self.era_last_year = int(self.era_last_timestamp_start[:4]) 
+        self.era_last_year = int(self.era_last_timestamp_start[:4])
         log.debug("ONEFlux Pipeline: using ERA first timestamp start '{v}'".format(v=self.era_first_timestamp_start))
         log.debug("ONEFlux Pipeline: using ERA last timestamp start '{v}'".format(v=self.era_last_timestamp_start))
 
@@ -188,7 +188,7 @@ class Pipeline(object):
         log.debug("ONEFlux Pipeline: Issuer string '{i}'".format(i=MODE_ISSUER))
         log.debug("ONEFlux Pipeline: Product string '{p}'".format(p=MODE_PRODUCT))
         log.debug("ONEFlux Pipeline: ERA string '{e}'".format(e=MODE_ERA))
-        
+
         # BIF metadata files
         self.var_info_file = self.configs.get('var_info_file', None)
         self.bif_other_file_list = self.configs.get('bif_other_file_list', None)
@@ -321,7 +321,7 @@ class PipelineQCVisual(object):
     def __init__(self, pipeline):
         '''
         Initializes parameters for execution of qc_visual step
-        
+
         :param pipeline: ONEFlux Pipeline object driving the execution
         :type pipeline: Pipeline
         '''
@@ -438,7 +438,7 @@ class PipelineCheckInput(object):
                     empty_entries[fname][h] = empty
                     if empty:
                         log.debug('Variable {h} in file {fname} is completely empty'.format(h=h, fname=fname))
-        
+
         # for variables completely empty in all files,
         # log error and remove variable from all files
         for var in sorted(all_variables):
@@ -459,7 +459,7 @@ class PipelineCheckInput(object):
                         self.updated_dataset_files.add(fname)
                     else:
                         log.debug('Variable {v} not in file {f}, skipping removal'.format(v=var, f=fname))
-            
+
             # save new files without empty variables to new input directory
             for fname in sorted(input_filenames):
                 fullpath = os.path.join(self.original_dataset_dir, fname)
@@ -493,7 +493,7 @@ class PipelineQCAuto(object):
     def __init__(self, pipeline):
         '''
         Initializes parameters for execution of qc_auto step
-        
+
         :param pipeline: ONEFlux Pipeline object driving the execution
         :type pipeline: Pipeline
         '''
@@ -554,8 +554,8 @@ class PipelineQCAutoConvert(object):
     Class to execute qc_auto_convert step.
     Converts outputs from qc_auto step from previous versions
     into current version for subsequent processing steps.
-    
-    This is a legacy step and should not be needed on any new run.    
+
+    This is a legacy step and should not be needed on any new run.
     '''
     QC_AUTO_CONVERT_EXECUTE = False # Legacy step, default is not to run
     QC_AUTO_CONVERT_DIR = "02_qc_auto"
@@ -569,7 +569,7 @@ class PipelineQCAutoConvert(object):
     def __init__(self, pipeline):
         '''
         Initializes parameters for execution of qc_auto step
-        
+
         :param pipeline: ONEFlux Pipeline object driving the execution
         :type pipeline: Pipeline
         '''
@@ -648,7 +648,7 @@ class PipelineQCAutoConvert(object):
 class PipelineQCVisualCross(object):
     '''
     Class to control execution of qc_visual_cross step.
-    
+
     This is an external step and is only necessary for extended QA/QC activities.
     '''
     QC_VISUAL_CROSS_EXECUTE = False # TODO: change default when method implemented
@@ -657,7 +657,7 @@ class PipelineQCVisualCross(object):
     def __init__(self, pipeline):
         '''
         Initializes parameters for execution of qc_visual_cross step
-        
+
         :param pipeline: ONEFlux Pipeline object driving the execution
         :type pipeline: Pipeline
         '''
@@ -710,7 +710,7 @@ class PipelineUstarMP(object):
     def __init__(self, pipeline):
         '''
         Initializes parameters for execution of ustar_mp step
-        
+
         :param pipeline: ONEFlux Pipeline object driving the execution
         :type pipeline: Pipeline
         '''
@@ -782,7 +782,7 @@ class PipelineUstarCP(object):
     def __init__(self, pipeline):
         '''
         Initializes parameters for execution of ustar_cp step
-        
+
         :param pipeline: ONEFlux Pipeline object driving the execution
         :type pipeline: Pipeline
         '''
@@ -903,7 +903,7 @@ class PipelineUstarCP(object):
 class PipelineMeteoERA(object):
     '''
     Class to control execution of meteo_era step.
-    
+
     N.B.: Step dependent on external Python code to be integrated in future releases.
     '''
     METEO_ERA_EXECUTE = True
@@ -932,7 +932,7 @@ class PipelineMeteoERA(object):
     def __init__(self, pipeline):
         '''
         Initializes parameters for execution of meteo_era step
-        
+
         :param pipeline: ONEFlux Pipeline object driving the execution
         :type pipeline: Pipeline
         '''
@@ -978,7 +978,7 @@ class PipelineMeteoERA(object):
         If percentage of missing values is not in range (0-100) or
         if more than two variables have 100% missing, stops execution
         (returns False if simulation only)
-        
+
         :param filename: full path of file to be checked (default used if not provided)
         :type filename: str
         :rtype: bool
@@ -1048,7 +1048,7 @@ class PipelineMeteoERA(object):
         if count_files_at_100perc > 2:
             msg = "{s}: more than one variable with 100% missing values in ERA stat file {f}".format(s=self.pipeline.siteid, f=era_stat_file)
             log.error(msg)
-        
+
         if valid_var_labels_missing:
             msg = '{s}: critical variable(s) \'{v}\' with 100% missing values in ERA stat file {f}'.format(s=self.pipeline.siteid, v=','.join(valid_var_labels_missing), f=era_stat_file)
             log.critical(msg)
@@ -1068,7 +1068,7 @@ class PipelineMeteoERA(object):
         self.pre_validate()
 
         create_replace_dir(tdir=self.meteo_era_dir, label='meteo_era.run', suffix=self.pipeline.run_id, simulation=self.pipeline.simulation)
-        
+
         # copy ERA source files into meteo_era folder for running downscaling
         create_replace_dir(tdir=self.meteo_era_input_dir, label='meteo_era.run', suffix=self.pipeline.run_id, simulation=self.pipeline.simulation)
         copy_files_pattern(src_dir=self.meteo_era_source_dir,
@@ -1093,7 +1093,7 @@ class PipelineMeteoMDS(object):
     Class to control execution of meteo_mds step.
     Executes the Meteorological variables
     gap-filling using MDS implementation.
-    
+
     Step not used in ONEFlux Pipeline (MDS method applied within meteo_proc, nee_proc, energy_proc steps.
     '''
     METEO_MDS_EXECUTE = False # TODO: change default when method implemented
@@ -1104,7 +1104,7 @@ class PipelineMeteoMDS(object):
     def __init__(self, pipeline):
         '''
         Initializes parameters for execution of meteo_mds step
-        
+
         :param pipeline: ONEFlux Pipeline object driving the execution
         :type pipeline: Pipeline
         '''
@@ -1217,7 +1217,7 @@ class PipelineMeteoProc(object):
     def __init__(self, pipeline):
         '''
         Initializes paramters for execution of meteo_proc step
-        
+
         :param pipeline: ONEFlux Pipeline object driving the execution
         :type pipeline: Pipeline
         '''
@@ -1325,7 +1325,7 @@ class PipelineNEEProc(object):
     def __init__(self, pipeline):
         '''
         Initializes parameters for execution of nee_proc step
-        
+
         :param pipeline: ONEFlux Pipeline object driving the execution
         :type pipeline: Pipeline
         '''
@@ -1431,7 +1431,7 @@ class PipelineEnergyProc(object):
     def __init__(self, pipeline):
         '''
         Initializes parameters for execution of energy_proc step
-        
+
         :param pipeline: ONEFlux Pipeline object driving the execution
         :type pipeline: Pipeline
         '''
@@ -1521,7 +1521,7 @@ class PipelineNEEPartitionNT(object):
     def __init__(self, pipeline):
         '''
         Initializes parameters for execution of nee_partition_nt step
-        
+
         :param pipeline: ONEFlux Pipeline object driving the execution
         :type pipeline: Pipeline
         '''
@@ -1736,7 +1736,7 @@ class PipelinePrepareUREPW(object):
     def __init__(self, pipeline):
         '''
         Initializes parameters for execution of ure step
-        
+
         :param pipeline: ONEFlux Pipeline object driving the execution
         :type pipeline: Pipeline
         '''
@@ -1816,7 +1816,7 @@ class PipelinePrepareURE(object):
     def __init__(self, pipeline, perc=PERC_TO_COMPARE, prod=PROD_TO_COMPARE):
         '''
         Initializes parameters for execution of ure step
-        
+
         :param pipeline: ONEFlux Pipeline object driving the execution
         :type pipeline: Pipeline
         '''
@@ -1858,7 +1858,7 @@ class PipelinePrepareURE(object):
     def check_cleanup_nt(self, reco, gpp, filename):
         """
         Checks and data cleanup for NT partitioning results
-        
+
         :param reco: RECO results from NT partitioning
         :type reco: numpy.ndarray
         :param gpp: GPP results from NT partitioning
@@ -1897,7 +1897,7 @@ class PipelinePrepareURE(object):
 
     def check_cleanup_dt(self, reco, gpp, filename):
         """
-        
+
         :param reco: RECO results from DT partitioning
         :type reco: numpy.ndarray
         :param gpp: GPP results from DT partitioning
@@ -1994,7 +1994,10 @@ class PipelinePrepareURE(object):
                             header_line = f.readline()
                             input_headers = [i.strip().replace('.', '__').lower() for i in header_line.strip().split(',')]
                         reco_idx, gpp_idx = input_headers.index('reco_2'), input_headers.index('gpp_2'),
-                        data = numpy.genfromtxt(fname=nt_filename, names=True, delimiter=',', skip_header=0, usemask=False, usecols=(reco_idx, gpp_idx,))
+                        # 20260711 PRI added encoding='utf-8'
+                        data = numpy.genfromtxt(fname=nt_filename, names=True, delimiter=',', skip_header=0,
+                                                usemask=False, usecols=(reco_idx, gpp_idx,),
+                                                encoding='utf-8')
                         reco_nt_data[var][:], gpp_nt_data[var][:] = self.check_cleanup_nt(reco=data['reco_2'], gpp=data['gpp_2'], filename=nt_filename)
 
                 # save NT
@@ -2036,7 +2039,10 @@ class PipelinePrepareURE(object):
                             header_line = f.readline()
                             input_headers = [i.strip().replace('.', '__').lower() for i in header_line.strip().split(',')]
                         reco_idx, gpp_idx = input_headers.index('reco_hblr'), input_headers.index('gpp_hblr'),
-                        data = numpy.genfromtxt(fname=dt_filename, names=True, delimiter=',', skip_header=0, usemask=False, usecols=(reco_idx, gpp_idx,))
+                        # 20260711 PRI added encoding='utf-8'
+                        data = numpy.genfromtxt(fname=dt_filename, names=True, delimiter=',',
+                                                skip_header=0, usemask=False, usecols=(reco_idx, gpp_idx,),
+                                                encoding='utf-8')
                         reco_dt_data[var][:], gpp_dt_data[var][:] = self.check_cleanup_dt(reco=data['reco_hblr'], gpp=data['gpp_hblr'], filename=dt_filename)
 
                 # save DT
@@ -2175,7 +2181,7 @@ class PipelineURE(object):
     def __init__(self, pipeline):
         '''
         Initializes parameters for execution of ure step
-        
+
         :param pipeline: ONEFlux Pipeline object driving the execution
         :type pipeline: Pipeline
         '''
@@ -2280,7 +2286,7 @@ class PipelineFLUXNET(object):
         '''
         Initializes parameters for execution of step to generate
         FLUXNET data product
-        
+
         :param pipeline: ONEFlux Pipeline object driving the execution
         :type pipeline: Pipeline
         '''

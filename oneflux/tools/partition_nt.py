@@ -86,7 +86,10 @@ def load_outputs(filename, delimiter=',', skip_header=1):
     log.debug("Started loading data")
     dtype = [(i, ('a25' if i.lower() in STRING_HEADERS else FLOAT_PREC)) for i in headers]
     vfill = [('' if i.lower() in STRING_HEADERS else numpy.NaN) for i in headers]
-    data = numpy.genfromtxt(fname=filename, dtype=dtype, names=headers, delimiter=delimiter, skip_header=skip_header, missing_values='-9999,-9999.0,-6999,-6999.0, ', usemask=True)
+    # 20260711 PRI added encoding='utf-8'
+    data = numpy.genfromtxt(fname=filename, dtype=dtype, names=headers, delimiter=delimiter,
+                            skip_header=skip_header, missing_values='-9999,-9999.0,-6999,-6999.0, ',
+                            usemask=True, encoding='utf-8')
     data = numpy.ma.filled(data, vfill)
 
     timestamp_list = [datetime(int(i['year']), int(i['month']), int(i['day']), int(i['hour']), int(i['minute'])) for i in data]
