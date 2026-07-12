@@ -56,7 +56,9 @@ if __name__ == '__main__':
     args = parser.parse_args()
 
     # setup logging file and stdout
-    log_config(level=logging.DEBUG, filename=args.logfile, std=True, std_level=logging.DEBUG)
+    #log_config(level=logging.DEBUG, filename=args.logfile, std=True, std_level=logging.DEBUG)
+    # 20260712 PRI
+    log_config(level=logging.INFO, filename=args.logfile, std=True, std_level=logging.INFO)
 
     # set defaults if no perc or prod
     perc = (PERC_TO_COMPARE if args.perc is None else args.perc[0])
