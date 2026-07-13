@@ -17,6 +17,7 @@ import csv
 import logging
 import argparse
 import numpy
+import numpy.lib.recfunctions as rfn
 import calendar
 import copy
 
@@ -65,6 +66,7 @@ def add_year_records(data, res, year):
     log.info("Appending year {y} to the {p} of dataset, range {f}-{l}".format(y=year, p=('beginning' if prepend else 'end'), f=first_y, l=last_y))
 
     if res == 'hh':
+        log.warning("PRI calling get_resolution 1")
         output_resolution = get_resolution(timestamps=data[data.dtype.names[0]], error_str="add_year_record-HH-HR")
         log.debug("Determining hourly/half-hourly resolution found {r}".format(r=output_resolution))
         if output_resolution == 'HH':
@@ -158,7 +160,7 @@ def save_csv_txt(filename, data, delimiter=',', newline='\n', header=None):
     if header is None:
         header = delimiter.join(data.dtype.names)
 
-    with open(filename, 'w') as f:
+    with open(filename, 'w', encoding='utf-8') as f:
         f.write(header + newline)
         for i, row in enumerate(data):
             if i % 1000 == 0:
@@ -177,7 +179,7 @@ def get_headers_qc(filename, delimiter=','):
     headers_labels = None
     line_list = []
 
-    with open(filename, 'r') as f:
+    with open(filename, 'r', encoding='latin-1') as f:
         while first_numeric_line is None:
             line = f.readline()
             line_list.append(line.strip())
@@ -216,7 +218,9 @@ def get_headers_qc(filename, delimiter=','):
 def get_dtype(variable, resolution):
     for s in STRTEST:
         if s in variable.lower():
-            return 'a25'
+            # 20260713 PRI changing 'a25' to 'U25' to handle differences between bytes and strings in Py3+
+            #return 'a25'
+            return 'U25'
     for s in INTTEST[resolution]:
         if s == variable.lower():
             return 'i8'
@@ -245,10 +249,13 @@ def _load_data(filename, resolution, headers=None, skip_header=0):
             else:
                 raise ONEFluxError("Unknown condition for timestamps headers")
             log.info("Handling old version variable labels HH, adapting: {f}".format(f=filename))
+            log.warning("PRI calling get_resolution 2")
             res = get_resolution(timestamps=data[data.dtype.names[0]], error_str=filename)
             delta = (timedelta(minutes=30) if res == 'HH' else timedelta(minutes=60))
             first_begin = (datetime.strptime(data[data.dtype.names[0]][0], '%Y%m%d%H%M') - delta).strftime('%Y%m%d%H%M')
-            new_data = numpy.empty(data.size, dtype=[('TIMESTAMP_START', 'a25'), ('TIMESTAMP_END', 'a25')] + data.dtype.descr[ts_length:])
+            #new_data = numpy.empty(data.size, dtype=[('TIMESTAMP_START', 'a25'), ('TIMESTAMP_END', 'a25')] + data.dtype.descr[ts_length:])
+            # 20260713 PRI changing 'a25' to 'U25' to handle differences between bytes and strings in Py3+
+            new_data = numpy.empty(data.size, dtype=[('TIMESTAMP_START', 'U25'), ('TIMESTAMP_END', 'U25')] + data.dtype.descr[ts_length:])
             new_data['TIMESTAMP_START'][0] = first_begin
             new_data['TIMESTAMP_START'][1:] = data[data.dtype.names[0]][:-1]
             new_data['TIMESTAMP_END'][:] = data[data.dtype.names[0]]
@@ -268,7 +275,9 @@ def _load_data(filename, resolution, headers=None, skip_header=0):
             raise ONEFluxError("Found isodate in WW file: {f}".format(f=filename))
         elif 'year' == data.dtype.names[0].lower() and 'week' == data.dtype.names[1].lower():
             log.info("Handling old version variable labels WW, adapting: {f}".format(f=filename))
-            new_data = numpy.empty(data.size, dtype=[('TIMESTAMP_START', 'a25'), ('TIMESTAMP_END', 'a25')] + data.dtype.descr[2:])
+            #new_data = numpy.empty(data.size, dtype=[('TIMESTAMP_START', 'a25'), ('TIMESTAMP_END', 'a25')] + data.dtype.descr[2:])
+            # 20260713 PRI changing 'a25' to 'U25' to handle differences between bytes and strings in Py3+
+            new_data = numpy.empty(data.size, dtype=[('TIMESTAMP_START', 'U25'), ('TIMESTAMP_END', 'U25')] + data.dtype.descr[2:])
             idx = 0
             for _ in numpy.nditer(data):
                 ts_start = datetime(data[data.dtype.names[0]][idx], 1, 1) + timedelta(days=7 * (int(data[data.dtype.names[1]][idx]) - 1))
@@ -284,7 +293,9 @@ def _load_data(filename, resolution, headers=None, skip_header=0):
             data = new_data
         elif 'timestamp' == data.dtype.names[0].lower() and 'year' == data.dtype.names[1].lower() and 'week' == data.dtype.names[2].lower():
             log.info("Handling weird version variable labels WW, adapting: {f}".format(f=filename))
-            new_data = numpy.empty(data.size, dtype=[('TIMESTAMP_START', 'a25'), ('TIMESTAMP_END', 'a25')] + data.dtype.descr[3:])
+            #new_data = numpy.empty(data.size, dtype=[('TIMESTAMP_START', 'a25'), ('TIMESTAMP_END', 'a25')] + data.dtype.descr[3:])
+            # 20260713 PRI changing 'a25' to 'U25' to handle differences between bytes and strings in Py3+
+            new_data = numpy.empty(data.size, dtype=[('TIMESTAMP_START', 'U25'), ('TIMESTAMP_END', 'U25')] + data.dtype.descr[3:])
             idx = 0
             for _ in numpy.nditer(data):
                 ts_start = datetime(data[data.dtype.names[1]][idx], 1, 1) + timedelta(days=7 * (int(data[data.dtype.names[2]][idx]) - 1))
@@ -345,7 +356,9 @@ def load_qcdata(siteid, ddir, firsty, lasty, output_resolution='HH'):
                 timestamp_end_list.append(new_timestamp.strftime("%Y%m%d%H%M"))
                 timestamp = new_timestamp
 
-            data = numpy.empty(len(timestamp_start_list), dtype=[('TIMESTAMP_START', 'a25'), ('TIMESTAMP_END', 'a25')])
+            #data = numpy.empty(len(timestamp_start_list), dtype=[('TIMESTAMP_START', 'a25'), ('TIMESTAMP_END', 'a25')])
+            # 20260713 PRI changing 'a25' to 'U25' to handle differences between bytes and strings in Py3+
+            data = numpy.empty(len(timestamp_start_list), dtype=[('TIMESTAMP_START', 'U25'), ('TIMESTAMP_END', 'U25')])
             data['TIMESTAMP_START'][:] = timestamp_start_list
             data['TIMESTAMP_END'][:] = timestamp_end_list
 
@@ -369,7 +382,8 @@ def load_qcdata(siteid, ddir, firsty, lasty, output_resolution='HH'):
     dtype = [(h, get_dtype(h, resolution)) for h in list(header_list)]
     new_data = numpy.empty(line_count, dtype=dtype)
     for vlabel, vtype in dtype:
-        if ('a' in vtype) or ('s' in vtype):
+        # 20260713 PRI include 'U' to safely catch modern Python 3 Unicode string types
+        if ('a' in vtype) or ('s' in vtype)or ('U' in vtype):
             new_data[vlabel][:] = ''
         elif ('i' in vtype) or ('f' in vtype):
             new_data[vlabel].fill(-9999)
@@ -479,8 +493,8 @@ def aggregate_qcdata(qcdata):
             log.debug("Aggregating day {d}".format(d=curr_idx))
         dd = curr_ts.strftime('%Y%m%d')
         data_dd['TIMESTAMP'][curr_idx] = dd
-        #mask_dd = numpy.char.startswith(qcdata['TIMESTAMP_START'], dd)
-        mask_dd = numpy.char.startswith(qcdata['TIMESTAMP_START'], dd.encode('utf-8'))
+        mask_dd = numpy.char.startswith(qcdata['TIMESTAMP_START'], dd)
+        #mask_dd = numpy.char.startswith(qcdata['TIMESTAMP_START'], dd.encode('utf-8'))
         for vlabel, _ in dtype:
             values = qcdata[vlabel][mask_dd]
             perc = float(values[values > -9999].size) / float(values.size)
@@ -533,8 +547,8 @@ def aggregate_qcdata(qcdata):
     data_mm.fill(-9999)
     data_mm['TIMESTAMP'] = [str(y) + str(m).zfill(2) for y in range(first_y, last_y + 1) for m in range(1, recs_mm + 1)]
     for idx, mm in enumerate(data_mm['TIMESTAMP']):
-        #mask_mm = numpy.char.startswith(data_dd['TIMESTAMP'], mm)
-        mask_mm = numpy.char.startswith(data_dd['TIMESTAMP'], mm.encode('utf-8'))
+        mask_mm = numpy.char.startswith(data_dd['TIMESTAMP'], mm)
+        #mask_mm = numpy.char.startswith(data_dd['TIMESTAMP'], mm.encode('utf-8'))
         for vlabel, _ in dtype:
             values = data_dd[vlabel][mask_mm]
             values_perc = data_dd[vlabel + PERC_LABEL][mask_mm]
@@ -555,8 +569,8 @@ def aggregate_qcdata(qcdata):
     data_yy.fill(-9999)
     data_yy['TIMESTAMP'] = [str(y) for y in range(first_y, last_y + 1)]
     for idx, yy in enumerate(data_yy['TIMESTAMP']):
-        #mask_yy = numpy.char.startswith(data_dd['TIMESTAMP'], yy)
-        mask_yy = numpy.char.startswith(data_dd['TIMESTAMP'], yy.encode('utf-8'))
+        mask_yy = numpy.char.startswith(data_dd['TIMESTAMP'], yy)
+        #mask_yy = numpy.char.startswith(data_dd['TIMESTAMP'], yy.encode('utf-8'))
         for vlabel, _ in dtype:
             values = data_dd[vlabel][mask_yy]
             values_perc = data_dd[vlabel + PERC_LABEL][mask_yy]
@@ -615,7 +629,8 @@ def load_meteo(siteid, ddir, resolution):
             for year in list_y:
                 #mask = numpy.char.startswith(data[ts_label], str(year)) & not_missing_mask
                 # 20260710 PRI strict typing
-                mask = numpy.char.startswith(data[ts_label], str(year).encode('utf-8')) & not_missing_mask
+                # 20260713 PRI .encoding('utf-8') removed, no longer needed
+                mask = numpy.char.startswith(data[ts_label], str(year)) & not_missing_mask
                 if mask.sum() > 0:
                     negative_count = (data[swc_var_label][mask] < 0).sum()
                     min_val, max_val = numpy.min(data[swc_var_label][mask]), numpy.max(data[swc_var_label][mask])
@@ -792,91 +807,275 @@ def load_unc(siteid, ddir, resolution, nt_skip=False, dt_skip=False):
 
     return merge_unc(dt_reco=dt_reco, dt_gpp=dt_gpp, nt_reco=nt_reco, nt_gpp=nt_gpp, resolution=resolution, nt_skip=nt_skip, dt_skip=dt_skip)
 
+#def update_names(data):
+    #old_h = []
+    #new_h = []
+    #unknown_variables = []
+    #for e in data.dtype.names:
+        #new_e = FULL_D.get(e, None)
+        #if new_e is None:
+            #unknown_variables.append(e)
+            #log.warning("Unknown variable removed: '{v}'".format(v=e))
+        #else:
+            #old_h.append(e)
+            #new_h.append(new_e)
+    #if unknown_variables:
+        #data = data[old_h]
+    #data.dtype.names = new_h
+    #return data
+# 20260712 PRI Gemini told me to do it - coping with numpy <1.16 to >=1.16 behaviour changes
 def update_names(data):
     old_h = []
     new_h = []
     unknown_variables = []
+
+    # Simple cross-version utility to decode bytes safely if needed
+    def _to_str(s):
+        return s.decode('utf-8') if isinstance(s, bytes) else str(s)
+
     for e in data.dtype.names:
-        new_e = FULL_D.get(e, None)
+        e_str = _to_str(e)
+        new_e = FULL_D.get(e_str, None)
         if new_e is None:
             unknown_variables.append(e)
-            log.warning("Unknown variable removed: '{v}'".format(v=e))
+            log.warning("Unknown variable removed: '{v}'".format(v=e_str))
         else:
             old_h.append(e)
             new_h.append(new_e)
+
     if unknown_variables:
-        data = data[old_h]
+        # repack_fields collapses modern NumPy views into a tightly packed copy
+        data = rfn.repack_fields(data[old_h])
+
     data.dtype.names = new_h
     return data
 
+#def update_names_qc(data):
+    #old_h = []
+    #new_h = []
+    #unknown_variables = []
+    #for e in data.dtype.names:
+        #new_e = QC_FULL_D.get(e, None)
+        #if new_e is None:
+            #unknown_variables.append(e)
+            #log.warning("Unknown QC variable removed: '{v}'".format(v=e))
+        #else:
+            #old_h.append(e)
+            #new_h.append(new_e)
+    #if unknown_variables:
+        #data = data[old_h]
+    #data.dtype.names = new_h
+    #return data
+# and Gemini said to do this as well
 def update_names_qc(data):
     old_h = []
     new_h = []
     unknown_variables = []
+
+    def _to_str(s):
+        return s.decode('utf-8') if isinstance(s, bytes) else str(s)
+
     for e in data.dtype.names:
-        new_e = QC_FULL_D.get(e, None)
+        e_str = _to_str(e)
+        new_e = QC_FULL_D.get(e_str, None)
         if new_e is None:
             unknown_variables.append(e)
-            log.warning("Unknown QC variable removed: '{v}'".format(v=e))
+            log.warning("Unknown QC variable removed: '{v}'".format(v=e_str))
         else:
             old_h.append(e)
             new_h.append(new_e)
+
     if unknown_variables:
-        data = data[old_h]
+        data = rfn.repack_fields(data[old_h])
+
     data.dtype.names = new_h
     return data
 
+#def merge_arrays(meteo, energy, nee, unc, resolution, nt_skip=False, dt_skip=False):
+    #dtype_ts = TIMESTAMP_DTYPE_BY_RESOLUTION[resolution]
+    #htype = [dt[0] for dt in dtype_ts]
+    #dtype_comp = []
+
+    ## check timestamp columns match
+    #for dt in TIMESTAMP_DTYPE_BY_RESOLUTION[resolution]:
+        #label = dt[0]
+        #if not numpy.all(meteo[label] == energy[label]):
+            #diff = ~(meteo[label] == energy[label])
+            #raise ONEFluxError("Timestamps ({l}) differ for METEO '{t1}' and ENERGY '{t2}'".format(l=label, t1=meteo[label][diff][0], t2=energy[label][diff][0]))
+        #if not numpy.all(meteo[label] == nee[label]):
+            #diff = ~(meteo[label] == nee[label])
+            #raise ONEFluxError("Timestamps ({l}) differ for METEO '{t1}' and NEE '{t2}'".format(l=label, t1=meteo[label][diff][0], t2=nee[label][diff][0]))
+        #if (not nt_skip) or (not dt_skip):
+            #if not numpy.all(meteo[label] == unc[label]):
+                #diff = ~(meteo[label] == unc[label])
+                #raise ONEFluxError("Timestamps ({l}) differ for METEO '{t1}' and UNC '{t2}'".format(l=label, t1=meteo[label][diff][0], t2=unc[label][diff][0]))
+
+    ### populate new headers
+    ##dtype_comp_labels = []
+    ##for dt in meteo.dtype.descr:
+        ##if dt[0] not in htype:
+            ##if dt[0] in dtype_comp_labels:
+                ##log.debug("Skip duplicate header: {h}".format(h=dt[0]))
+            ##else:
+                ##dtype_comp_labels.append(dt[0])
+                ##dtype_comp.append((dt[0], dt[1]))
+    ##for dt in energy.dtype.descr:
+        ##if dt[0] not in htype:
+            ##if dt[0] in dtype_comp_labels:
+                ##log.debug("Skip duplicate header: {h}".format(h=dt[0]))
+            ##else:
+                ##dtype_comp_labels.append(dt[0])
+                ##dtype_comp.append((dt[0], dt[1]))
+    ##for dt in nee.dtype.descr:
+        ##if dt[0] not in htype:
+            ##if dt[0] in dtype_comp_labels:
+                ##log.debug("Skip duplicate header: {h}".format(h=dt[0]))
+            ##else:
+                ##dtype_comp_labels.append(dt[0])
+                ##dtype_comp.append((dt[0], dt[1]))
+
+    ##if (not nt_skip) or (not dt_skip):
+        ##for dt in unc.dtype.descr:
+            ##if dt[0] not in htype:
+                ##if dt[0] in dtype_comp_labels:
+                    ##log.debug("Skip duplicate header: {h}".format(h=dt[0]))
+                ##else:
+                    ##dtype_comp_labels.append(dt[0])
+                    ##dtype_comp.append((dt[0], dt[1]))
+                    ## populate new headers
+    ## 20260712 PRI Gemini made me do it!
+    #dtype_comp_labels = []
+
+    ## Helper to safely normalize field names to string text
+    #def _norm(label):
+        #return label.decode('utf-8') if isinstance(label, bytes) else str(label)
+
+    #for dt in meteo.dtype.descr:
+        #label = _norm(dt[0])
+        #if label not in htype:
+            #if label in dtype_comp_labels:
+                #log.debug("Skip duplicate header: {h}".format(h=label))
+            #else:
+                #dtype_comp_labels.append(label)
+                #dtype_comp.append((label, dt[1]))
+    #for dt in energy.dtype.descr:
+        #label = _norm(dt[0])
+        #if label not in htype:
+            #if label in dtype_comp_labels:
+                #log.debug("Skip duplicate header: {h}".format(h=label))
+            #else:
+                #dtype_comp_labels.append(label)
+                #dtype_comp.append((label, dt[1]))
+    #for dt in nee.dtype.descr:
+        #label = _norm(dt[0])
+        #if label not in htype:
+            #if label in dtype_comp_labels:
+                #log.debug("Skip duplicate header: {h}".format(h=label))
+            #else:
+                #dtype_comp_labels.append(label)
+                #dtype_comp.append((label, dt[1]))
+    #if (not nt_skip) or (not dt_skip):
+        #for dt in unc.dtype.descr:
+            #label = _norm(dt[0])
+            #if label not in htype:
+                #if label in dtype_comp_labels:
+                    #log.debug("Skip duplicate header: {h}".format(h=label))
+                #else:
+                    #dtype_comp_labels.append(label)
+                    #dtype_comp.append((label, dt[1]))
+
+    #dtype = dtype_ts + dtype_comp
+    #h = [i[0] for i in dtype]
+
+    ## check for repeated headers
+    #for i in range(len(h)):
+        #if h[i] in h[i + 1:]:
+            #raise ONEFluxError("Repeated header '{h}'".format(h=h[i]))
+
+    ## allocate new array and populate it
+    #d = numpy.empty(meteo.size, dtype=dtype)
+    #for dt in dtype_ts:
+        #d[dt[0]] = meteo[dt[0]]
+    #for dt in meteo.dtype.descr:
+        #if dt[0] not in htype:
+            #d[dt[0]] = meteo[dt[0]]
+    #for dt in energy.dtype.descr:
+        #if dt[0] not in htype:
+            #d[dt[0]] = energy[dt[0]]
+    #for dt in nee.dtype.descr:
+        #if dt[0] not in htype:
+            #d[dt[0]] = nee[dt[0]]
+
+    #if (not nt_skip) or (not dt_skip):
+        #for dt in unc.dtype.descr:
+            #if dt[0] not in htype:
+                #d[dt[0]] = unc[dt[0]]
+
+    #return d
+# 20260712 PRI Gemini made me do it again
 def merge_arrays(meteo, energy, nee, unc, resolution, nt_skip=False, dt_skip=False):
+    # 1. Define the helper function at the absolute top
+    def _norm(label):
+        return label.decode('utf-8') if isinstance(label, bytes) else str(label)
+
     dtype_ts = TIMESTAMP_DTYPE_BY_RESOLUTION[resolution]
-    htype = [dt[0] for dt in dtype_ts]
+
+    # 2. Use it to build a clean htype list
+    htype = [_norm(dt[0]) for dt in dtype_ts]
     dtype_comp = []
 
     # check timestamp columns match
     for dt in TIMESTAMP_DTYPE_BY_RESOLUTION[resolution]:
-        label = dt[0]
-        if not numpy.all(meteo[label] == energy[label]):
-            diff = ~(meteo[label] == energy[label])
-            raise ONEFluxError("Timestamps ({l}) differ for METEO '{t1}' and ENERGY '{t2}'".format(l=label, t1=meteo[label][diff][0], t2=energy[label][diff][0]))
-        if not numpy.all(meteo[label] == nee[label]):
-            diff = ~(meteo[label] == nee[label])
-            raise ONEFluxError("Timestamps ({l}) differ for METEO '{t1}' and NEE '{t2}'".format(l=label, t1=meteo[label][diff][0], t2=nee[label][diff][0]))
+        label = _norm(dt[0])
+        raw_label = next((k for k in meteo.dtype.names if _norm(k) == label), dt[0])
+
+        if not numpy.all(meteo[raw_label] == energy[raw_label]):
+            diff = ~(meteo[raw_label] == energy[raw_label])
+            raise ONEFluxError("Timestamps ({l}) differ for METEO '{t1}' and ENERGY '{t2}'".format(l=label, t1=meteo[raw_label][diff][0], t2=energy[raw_label][diff][0]))
+        if not numpy.all(meteo[raw_label] == nee[raw_label]):
+            diff = ~(meteo[raw_label] == nee[raw_label])
+            raise ONEFluxError("Timestamps ({l}) differ for METEO '{t1}' and NEE '{t2}'".format(l=label, t1=meteo[raw_label][diff][0], t2=nee[raw_label][diff][0]))
         if (not nt_skip) or (not dt_skip):
-            if not numpy.all(meteo[label] == unc[label]):
-                diff = ~(meteo[label] == unc[label])
-                raise ONEFluxError("Timestamps ({l}) differ for METEO '{t1}' and UNC '{t2}'".format(l=label, t1=meteo[label][diff][0], t2=unc[label][diff][0]))
+            if not numpy.all(meteo[raw_label] == unc[raw_label]):
+                diff = ~(meteo[raw_label] == unc[raw_label])
+                raise ONEFluxError("Timestamps ({l}) differ for METEO '{t1}' and UNC '{t2}'".format(l=label, t1=meteo[raw_label][diff][0], t2=unc[raw_label][diff][0]))
 
     # populate new headers
     dtype_comp_labels = []
-    for dt in meteo.dtype.descr:
-        if dt[0] not in htype:
-            if dt[0] in dtype_comp_labels:
-                log.debug("Skip duplicate header: {h}".format(h=dt[0]))
-            else:
-                dtype_comp_labels.append(dt[0])
-                dtype_comp.append((dt[0], dt[1]))
-    for dt in energy.dtype.descr:
-        if dt[0] not in htype:
-            if dt[0] in dtype_comp_labels:
-                log.debug("Skip duplicate header: {h}".format(h=dt[0]))
-            else:
-                dtype_comp_labels.append(dt[0])
-                dtype_comp.append((dt[0], dt[1]))
-    for dt in nee.dtype.descr:
-        if dt[0] not in htype:
-            if dt[0] in dtype_comp_labels:
-                log.debug("Skip duplicate header: {h}".format(h=dt[0]))
-            else:
-                dtype_comp_labels.append(dt[0])
-                dtype_comp.append((dt[0], dt[1]))
 
+    for dt in meteo.dtype.descr:
+        label = _norm(dt[0])
+        if label not in htype:
+            if label in dtype_comp_labels:
+                log.debug("Skip duplicate header1: {h}".format(h=label))
+            else:
+                dtype_comp_labels.append(label)
+                dtype_comp.append((label, dt[1]))
+    for dt in energy.dtype.descr:
+        label = _norm(dt[0])
+        if label not in htype:
+            if label in dtype_comp_labels:
+                log.debug("Skip duplicate header2: {h}".format(h=label))
+            else:
+                dtype_comp_labels.append(label)
+                dtype_comp.append((label, dt[1]))
+    for dt in nee.dtype.descr:
+        label = _norm(dt[0])
+        if label not in htype:
+            if label in dtype_comp_labels:
+                log.debug("Skip duplicate header3: {h}".format(h=label))
+            else:
+                dtype_comp_labels.append(label)
+                dtype_comp.append((label, dt[1]))
     if (not nt_skip) or (not dt_skip):
         for dt in unc.dtype.descr:
-            if dt[0] not in htype:
-                if dt[0] in dtype_comp_labels:
-                    log.debug("Skip duplicate header: {h}".format(h=dt[0]))
+            label = _norm(dt[0])
+            if label not in htype:
+                if label in dtype_comp_labels:
+                    log.debug("Skip duplicate header4: {h}".format(h=label))
                 else:
-                    dtype_comp_labels.append(dt[0])
-                    dtype_comp.append((dt[0], dt[1]))
+                    dtype_comp_labels.append(label)
+                    dtype_comp.append((label, dt[1]))
 
     dtype = dtype_ts + dtype_comp
     h = [i[0] for i in dtype]
@@ -889,28 +1088,37 @@ def merge_arrays(meteo, energy, nee, unc, resolution, nt_skip=False, dt_skip=Fal
     # allocate new array and populate it
     d = numpy.empty(meteo.size, dtype=dtype)
     for dt in dtype_ts:
-        d[dt[0]] = meteo[dt[0]]
+        ts_label = _norm(dt[0])
+        raw_meteo_key = next((k for k in meteo.dtype.names if _norm(k) == ts_label), dt[0])
+        d[ts_label] = meteo[raw_meteo_key]
+
+    # 3. Use _norm(dt[0]) consistently in the final assignment blocks
     for dt in meteo.dtype.descr:
-        if dt[0] not in htype:
-            d[dt[0]] = meteo[dt[0]]
+        label = _norm(dt[0])
+        if label not in htype:
+            d[label] = meteo[dt[0]]
+
     for dt in energy.dtype.descr:
-        if dt[0] not in htype:
-            d[dt[0]] = energy[dt[0]]
+        label = _norm(dt[0])
+        if label not in htype:
+            d[label] = energy[dt[0]]
+
     for dt in nee.dtype.descr:
-        if dt[0] not in htype:
-            d[dt[0]] = nee[dt[0]]
+        label = _norm(dt[0])
+        if label not in htype:
+            d[label] = nee[dt[0]]
 
     if (not nt_skip) or (not dt_skip):
         for dt in unc.dtype.descr:
-            if dt[0] not in htype:
-                d[dt[0]] = unc[dt[0]]
+            label = _norm(dt[0])
+            if label not in htype:
+                d[label] = unc[dt[0]]
 
     return d
 
 def get_resolution(timestamps, error_str=''):
     if len(timestamps) < 100:
         raise ONEFluxError("Too few timestamp entries: {e}".format(e=error_str))
-
     diff = datetime.strptime(timestamps[1], "%Y%m%d%H%M") - datetime.strptime(timestamps[0], "%Y%m%d%H%M")
     for i in range(2, len(timestamps), 25):
         t1 = datetime.strptime(timestamps[i], "%Y%m%d%H%M")
@@ -978,6 +1186,31 @@ def gen_stats_zip(filename_list, zipfilename, csv_processor='ICOS-ETC', zip_proc
 
     return zip_entry, csv_entries
 
+#def get_subset_idx(data, first, last):
+    #""" YEARS ONLY """
+    #if first > last:
+        #raise ONEFluxError("First year ({f}) less than last year ({l}) in index search".format(f=first, l=last))
+    #timestamps = data[data.dtype.names[0]]
+    #first_str, last_str = str(first), str(last)
+    #f, l = None, None
+    #idx = 0
+    #for x in numpy.nditer(timestamps):
+        #if f is None and first_str == str(x)[:4]:
+            #f = idx
+        #if l is None:
+            #if last_str == str(x)[:4]:
+                #l = idx
+        #else:
+            #if last_str != str(x)[:4]:
+                #l = idx - 1
+                #break
+        #idx += 1
+    #if idx == len(timestamps):
+        #l = idx - 1
+    #log.debug("Time slice results for {fi}-{li}: a[{f}]={ft}  a[{l}]={lt}".format(fi=first, li=last, f=f, l=l, ft=timestamps[f], lt=timestamps[l]))
+
+    #return f, l
+# 20260712 PRI Gemini made me do it!
 def get_subset_idx(data, first, last):
     """ YEARS ONLY """
     if first > last:
@@ -987,18 +1220,31 @@ def get_subset_idx(data, first, last):
     f, l = None, None
     idx = 0
     for x in numpy.nditer(timestamps):
-        if f is None and first_str == str(x)[:4]:
+        # 1. Unpack the scalar object from the iterator
+        val = x.item() if hasattr(x, 'item') else x
+
+        # 2. Decode bytes to clean text string if necessary
+        if isinstance(val, bytes):
+            val = val.decode('utf-8')
+        else:
+            val = str(val)
+
+        # 3. Pull out the 4-digit year slice
+        current_year = val[:4]
+
+        if f is None and first_str == current_year:
             f = idx
         if l is None:
-            if last_str == str(x)[:4]:
+            if last_str == current_year:
                 l = idx
         else:
-            if last_str != str(x)[:4]:
+            if last_str != current_year:
                 l = idx - 1
                 break
         idx += 1
     if idx == len(timestamps):
         l = idx - 1
+
     log.debug("Time slice results for {fi}-{li}: a[{f}]={ft}  a[{l}]={lt}".format(fi=first, li=last, f=f, l=l, ft=timestamps[f], lt=timestamps[l]))
 
     return f, l
@@ -1236,7 +1482,7 @@ def generate_agg_timestamp_mask(ftimestamp, data, resolution='dd'):
                 sliced = numpy.unique(slice_string_array(t, start=0, end=8))
                 if (resolution == 'dd'):
                     timestamps = data[timelabels[0]]
-                    tmask = numpy.in1d(timestamps, sliced)
+                    tmask = numpy.isin(timestamps, sliced)
                 elif (resolution == 'ww'):
                     timestamps_start = data[timelabels[0]]
                     timestamps_end = data[timelabels[1]]
@@ -1251,13 +1497,13 @@ def generate_agg_timestamp_mask(ftimestamp, data, resolution='dd'):
             elif resolution == 'mm':
                 sliced = numpy.unique(slice_string_array(t, start=0, end=6))
                 timestamps = data[timelabels[0]]
-                tmask = numpy.in1d(timestamps, sliced)
+                tmask = numpy.isin(timestamps, sliced)
                 fmasked[qcv] = tmask
 
             elif resolution == 'yy':
                 sliced = numpy.unique(slice_string_array(t, start=0, end=4))
                 timestamps = data[timelabels[0]]
-                tmask = numpy.in1d(timestamps, sliced)
+                tmask = numpy.isin(timestamps, sliced)
                 fmasked[qcv] = tmask
 
             log.debug('QC variable {v}, aggregation {a} will filter {n} entries'.format(v=qcv, a=resolution, n=tmask.sum()))
@@ -1341,6 +1587,7 @@ def run_site(siteid,
 
         # find temporal resolution
         if resolution == 'hh':
+            log.warning("PRI calling get_resolution 3")
             output_resolution = get_resolution(timestamps=output_data[output_data.dtype.names[0]], error_str="{s}_{r}".format(s=siteid, r=resolution))
         else:
             output_resolution = resolution.upper()
@@ -1440,7 +1687,7 @@ def run_site(siteid,
 
     # save first/last year info
     prodfile_years = prodfile_years_template.format(s=siteid, sd=sitedir, vd=version_data, vp=version_processing)
-    with open(prodfile_years, 'w') as f:
+    with open(prodfile_years, 'w', encoding='utf-8') as f:
         f.write("first_year,last_year\n")
         f.write("{f},{l}\n".format(f=first_year, l=last_year))
     log.debug("{s}: wrote years metadata file: {f}".format(s=siteid, f=prodfile_years))
@@ -1456,10 +1703,10 @@ def run_site(siteid,
     zipfilename = zipfile_template.format(sd=sitedir, s=siteid, g=FULLSET_STR, fy=first_year, ly=last_year, vd=version_data, vp=version_processing)
     folder = os.path.dirname(output_filelist_d['hh'])
     readme = os.path.join(folder, README_FILENAME)
-    with open(readme, 'w') as f:
+    with open(readme, 'w', encoding='utf-8') as f:
         f.write(README)
     license = os.path.join(folder, LICENSE_FILENAME)
-    with open(license, 'w') as f:
+    with open(license, 'w', encoding='utf-8') as f:
         f.write(LICENSE)
     if var_info_file is not None:
         run_bif(path_file_varinfo=var_info_file,

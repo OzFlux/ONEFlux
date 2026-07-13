@@ -2,7 +2,7 @@
 oneflux.partition.auxiliary
 
 For license information:
-see LICENSE file or headers in oneflux.__init__.py 
+see LICENSE file or headers in oneflux.__init__.py
 
 Partitioning auxiliary functions
 
@@ -35,8 +35,8 @@ _log = logging.getLogger(__name__)
 def nan(array):
     """
     Returns boolean value/array with True at all positions where
-    number is NAN or INF or <= NAN_TEST 
-    
+    number is NAN or INF or <= NAN_TEST
+
     :param array: array (or float) - not record/structured arrays
     :type array: numpy.array
     """
@@ -45,8 +45,8 @@ def nan(array):
 def nan_ext(array):
     """
     Returns boolean value/array with True at all positions where
-    number is NAN or INF or <= NAN_TEST or <= NAN_EXT_TEST  
-    
+    number is NAN or INF or <= NAN_TEST or <= NAN_EXT_TEST
+
     :param array: array (or float) - not record/structured arrays
     :type array: numpy.array
     """
@@ -55,8 +55,8 @@ def nan_ext(array):
 def not_nan(array):
     """
     Returns boolean value/array with False at all positions where
-    number is NAN or INF or <= NAN_TEST 
-    
+    number is NAN or INF or <= NAN_TEST
+
     :param array: array (or float) - not record/structured arrays
     :type array: numpy.array
     """
@@ -65,7 +65,7 @@ def not_nan(array):
 def compare_col_to_pvwave(py_array, filename, label=None, diff=False, show_plot=False, save_plot=False, year=None, resolution=None, epsilon=None):
     """
     Compares data in 1D array to data in file (output from PV-Wave)
-    
+
     sample call:
             compare_col_to_pvwave(py_array=data['daylight'],
                                   filename="/path/to/data/fluxnet/CC-SSS/test_daylight.csv",
@@ -106,14 +106,14 @@ def compare_col_to_pvwave(py_array, filename, label=None, diff=False, show_plot=
     # load PV-Wave output data
     _log.info("Loading PV-Wave data output file: '{f}'".format(f=filename))
     # using string load because genfromtxt does not handle all missing values correctly
-    with open(filename) as f:
+    with open(filename, encoding='latin-1') as f:
         s_string = f.read()
     s_string = s_string.replace(' ', '')
     s_string = s_string.replace('-1.#IND000', '-9999')
     s_string = s_string.replace('\r', '')
     u_string = str(s_string)
     pw_array = numpy.genfromtxt(StringIO(u_string), dtype=FLOAT_PREC, delimiter=',', skip_header=0, missing_values='-9999,-9999.0,-6999,-6999.0, ', usemask=True)
-    pw_array = numpy.ma.filled(pw_array, numpy.NaN)
+    pw_array = numpy.ma.filled(pw_array, numpy.nan)
     # **************************************************************************************************************************************************
     pw_array = pw_array[:, 1]  # remove jday # TODO: incorporate jday into plot, loading from output files instead of within python code ***************
 
@@ -127,8 +127,8 @@ def compare_col_to_pvwave(py_array, filename, label=None, diff=False, show_plot=
     pw_nan = nan(pw_array)
     all_nan = py_nan | pw_nan
     no_nan = ~all_nan
-    py_array[py_nan] = numpy.NaN
-    pw_array[pw_nan] = numpy.NaN
+    py_array[py_nan] = numpy.nan
+    pw_array[pw_nan] = numpy.nan
 
     # generate 1-1 difference info
     if diff:

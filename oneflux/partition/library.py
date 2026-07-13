@@ -70,14 +70,16 @@ def load_output(filename, delimiter=',', skip_header=1):
     _log.info("Started loading '{f}'".format(f=filename))
 
     _log.debug("Started loading headers")
-    with open(filename, 'r') as f:
+    with open(filename, 'r', encoding='latin-1') as f:
         header_line = f.readline()
     headers = [i.strip().replace('.', HEADER_SEPARATOR).lower() for i in header_line.strip().split(delimiter)]
     _log.debug("Finished loading headers: {h}".format(h=headers))
 
     _log.debug("Started loading data")
-    dtype = [(i, ('a25' if i.lower() in STRING_HEADERS else FLOAT_PREC)) for i in headers]
-    vfill = [('' if i.lower() in STRING_HEADERS else numpy.NaN) for i in headers]
+    #dtype = [(i, ('a25' if i.lower() in STRING_HEADERS else FLOAT_PREC)) for i in headers]
+    # 20260713 PRI changing 'a25' to 'U25' to handle differences between bytes and strings in Py3+
+    dtype = [(i, ('U25' if i.lower() in STRING_HEADERS else FLOAT_PREC)) for i in headers]
+    vfill = [('' if i.lower() in STRING_HEADERS else numpy.nan) for i in headers]
     # 20260711 PRI added encoding='utf-8'
     data = numpy.genfromtxt(fname=filename, dtype=dtype, names=headers, delimiter=delimiter,
                             skip_header=skip_header, missing_values='-9999,-9999.0,-6999,-6999.0, ',
@@ -101,9 +103,27 @@ def load_output(filename, delimiter=',', skip_header=1):
     array_day = numpy.empty(len(data), dtype='i4')
     array_hour = numpy.empty(len(data), dtype='i4')
     array_minute = numpy.empty(len(data), dtype='i4')
+    # 20260712 PRI
+    #it = numpy.nditer(new_data['timestamp_end'], flags=['f_index'])
+    #while not it.finished:
+        #timestamp = datetime.strptime(str(it.value), "%Y%m%d%H%M")
+        #array_year[it.index] = timestamp.year
+        #array_month[it.index] = timestamp.month
+        #array_day[it.index] = timestamp.day
+        #array_hour[it.index] = timestamp.hour
+        #array_minute[it.index] = timestamp.minute
+        #timestamp_list.append(timestamp)
+        #it.iternext()
     it = numpy.nditer(new_data['timestamp_end'], flags=['f_index'])
     while not it.finished:
-        timestamp = datetime.strptime(str(it.value), "%Y%m%d%H%M")
+        # Extract the scalar out of the 0-dimensional NumPy array/iterator wrapper
+        val = it.value.item() if hasattr(it.value, 'item') else it.value
+
+        # In Python 3, a NumPy bytes array yields standard 'bytes' objects
+        if isinstance(val, bytes):
+            val = val.decode('utf-8')
+
+        timestamp = datetime.strptime(str(val), "%Y%m%d%H%M")
         array_year[it.index] = timestamp.year
         array_month[it.index] = timestamp.month
         array_day[it.index] = timestamp.day
@@ -137,7 +157,7 @@ def get_latitude(filename, delimiter=','):
     :type delimiter: str
     """
     _log.debug("Looking for latitude field in '{f}'".format(f=filename))
-    with open(filename, 'r') as f:
+    with open(filename, 'r', encoding='latin-1') as f:
         field_name = ''
         while field_name.lower() not in STRING_HEADERS:
             line = f.readline()
@@ -400,7 +420,10 @@ def nlinlts2(data, lts_func, depvar, indepvar_arr, npara, xguess,
     temp_res.fill(NAN)
     temp_cov_matrix = numpy.zeros((npara, npara))
     temp_cor_matrix = numpy.empty((npara, npara))
-    temp_cor_matrix.fill(numpy.NINF)
+    # WTF, Gilberto?
+    #temp_cor_matrix.fill(-np.inf)
+    # 20260712 PRI change np to numpy
+    temp_cor_matrix.fill(-numpy.inf)
     result_dict = {
         'status':-1,
         'alpha':-9999.0,
@@ -1296,7 +1319,7 @@ def create_data_structures(ustar_type, whole_dataset_nee, whole_dataset_meteo, p
 
 def load_outputs(filename, delimiter=',', skip_header=1, is_not_hourly=True, is_python=True):
     _log.debug("Started loading {f}".format(f=filename))
-    with open(filename, 'r') as f:
+    with open(filename, 'r', encoding='latin-1') as f:
         header_line = f.readline()
     headers = [i.strip().replace('.', '__').lower() for i in header_line.strip().split(delimiter)]
     headers = [(h if h not in headers[i + 1:] else h + '_alt') for i, h in enumerate(headers)]
@@ -1304,8 +1327,10 @@ def load_outputs(filename, delimiter=',', skip_header=1, is_not_hourly=True, is_
     _log.debug("Loaded headers: {h}".format(h=headers))
 
     _log.debug("Started loading data")
-    dtype = [(i, ('a25' if i.lower() in STRING_HEADERS else FLOAT_PREC)) for i in headers]
-    vfill = [('' if i.lower() in STRING_HEADERS else numpy.NaN) for i in headers]
+    #dtype = [(i, ('a25' if i.lower() in STRING_HEADERS else FLOAT_PREC)) for i in headers]
+    # 20260713 PRI changing 'a25' to 'U25' to handle differences between bytes and strings in Py3+
+    dtype = [(i, ('U25' if i.lower() in STRING_HEADERS else FLOAT_PREC)) for i in headers]
+    vfill = [('' if i.lower() in STRING_HEADERS else numpy.nan) for i in headers]
     # 20260711 PRI added encoding='utf-8'
     data = numpy.genfromtxt(fname=filename, dtype=dtype, names=headers, delimiter=delimiter,
                             skip_header=skip_header, missing_values='-9999,-9999.0,-6999,-6999.0, ',

@@ -135,20 +135,36 @@ INTTEST = {
 'yy':[i.lower() for i in ['EBCcf_method']],
 }
 
+#TIMESTAMP_DTYPE_BY_RESOLUTION = {
+#'hh': [('TIMESTAMP_START', 'a25'), ('TIMESTAMP_END', 'a25')],
+#'dd': [('TIMESTAMP', 'a25'), ],
+#'ww': [('TIMESTAMP_START', 'a25'), ('TIMESTAMP_END', 'a25')],
+#'mm': [('TIMESTAMP', 'a25'), ],
+#'yy': [('TIMESTAMP', 'a25'), ],
+#}
+# 20260713 PRI changing 'a25' to 'U25' to handle differences between bytes and strings in Py3+
 TIMESTAMP_DTYPE_BY_RESOLUTION = {
-'hh': [('TIMESTAMP_START', 'a25'), ('TIMESTAMP_END', 'a25')],
-'dd': [('TIMESTAMP', 'a25'), ],
-'ww': [('TIMESTAMP_START', 'a25'), ('TIMESTAMP_END', 'a25')],
-'mm': [('TIMESTAMP', 'a25'), ],
-'yy': [('TIMESTAMP', 'a25'), ],
+'hh': [('TIMESTAMP_START', 'U25'), ('TIMESTAMP_END', 'U25')],
+'dd': [('TIMESTAMP', 'U25'), ],
+'ww': [('TIMESTAMP_START', 'U25'), ('TIMESTAMP_END', 'U25')],
+'mm': [('TIMESTAMP', 'U25'), ],
+'yy': [('TIMESTAMP', 'U25'), ],
 }
 
+#TIMESTAMP_DTYPE_BY_RESOLUTION_IN = {
+#'hh': [('TIMESTAMP_START', 'a25'), ('TIMESTAMP_END', 'a25'), ('DTIME', 'f8'), ('dtime', 'f8')],
+#'dd': [('TIMESTAMP', 'a25'), ('DOY', 'i8'), ('Doy', 'i8'), ('doy', 'i8'), ('DoY', 'i8')],
+#'ww': [('TIMESTAMP_START', 'a25'), ('TIMESTAMP_END', 'a25'), ('WEEK', 'i8'), ('Year', 'i8')],
+#'mm': [('TIMESTAMP', 'a25'), ],
+#'yy': [('TIMESTAMP', 'a25'), ],
+#}
+# 20260713 PRI changing 'a25' to 'U25' to handle differences between bytes and strings in Py3+
 TIMESTAMP_DTYPE_BY_RESOLUTION_IN = {
-'hh': [('TIMESTAMP_START', 'a25'), ('TIMESTAMP_END', 'a25'), ('DTIME', 'f8'), ('dtime', 'f8')],
-'dd': [('TIMESTAMP', 'a25'), ('DOY', 'i8'), ('Doy', 'i8'), ('doy', 'i8'), ('DoY', 'i8')],
-'ww': [('TIMESTAMP_START', 'a25'), ('TIMESTAMP_END', 'a25'), ('WEEK', 'i8'), ('Year', 'i8')],
-'mm': [('TIMESTAMP', 'a25'), ],
-'yy': [('TIMESTAMP', 'a25'), ],
+'hh': [('TIMESTAMP_START', 'U25'), ('TIMESTAMP_END', 'U25'), ('DTIME', 'f8'), ('dtime', 'f8')],
+'dd': [('TIMESTAMP', 'U25'), ('DOY', 'i8'), ('Doy', 'i8'), ('doy', 'i8'), ('DoY', 'i8')],
+'ww': [('TIMESTAMP_START', 'U25'), ('TIMESTAMP_END', 'U25'), ('WEEK', 'i8'), ('Year', 'i8')],
+'mm': [('TIMESTAMP', 'U25'), ],
+'yy': [('TIMESTAMP', 'U25'), ],
 }
 
 TIMESTAMP_PRECISION_BY_RESOLUTION = {
@@ -504,7 +520,7 @@ def get_headers(filename):
     :type filename: str
     :rtype: list
     """
-    with open(filename, 'r') as f:
+    with open(filename, 'r', encoding='latin-1') as f:
         line = f.readline()
     headers = line.strip().split(',')
     if len(headers) < 2:
@@ -601,9 +617,13 @@ def get_empty_array_year(year=datetime.now().year, start_end=True, variable_list
     # array dtype
     dtype = ([(var, 'f8') for var in variable_list] if variable_list_dtype is None else variable_list_dtype)
     if start_end:
-        dtype = [('TIMESTAMP_START', 'a25'), ('TIMESTAMP_END', 'a25')] + dtype
+        #dtype = [('TIMESTAMP_START', 'a25'), ('TIMESTAMP_END', 'a25')] + dtype
+        # 20260713 PRI changing 'a25' to 'U25' to handle differences between bytes and strings in Py3+
+        dtype = [('TIMESTAMP_START', 'U25'), ('TIMESTAMP_END', 'U25')] + dtype
     else:
-        dtype = [('TIMESTAMP', 'a25'), ] + dtype
+        #dtype = [('TIMESTAMP', 'a25'), ] + dtype
+        # 20260713 PRI changing 'a25' to 'U25' to handle differences between bytes and strings in Py3+
+        dtype = [('TIMESTAMP', 'U25'), ] + dtype
 
     # record array
     data = numpy.zeros(len(timestamp_list_begin), dtype=dtype)

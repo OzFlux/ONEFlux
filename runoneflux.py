@@ -27,6 +27,14 @@ log = logging.getLogger(__name__)
 DEFAULT_LOGGING_FILENAME = 'oneflux.log'
 COMMAND_LIST = ['partition_nt', 'partition_dt', 'all']
 
+# 20260713 PRI Gemini made me do it, a function to invoke the Python debugger when an exception occurs.
+def info(type, value, tb):
+    if type is TypeError or type is ValueError:
+        import pdb; pdb.pm() # Post-mortem debugger
+    sys.__excepthook__(type, value, tb)
+
+sys.excepthook = info
+
 # main function
 if __name__ == '__main__':
 

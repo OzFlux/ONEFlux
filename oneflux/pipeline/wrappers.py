@@ -432,7 +432,9 @@ class PipelineCheckInput(object):
             empty_entries[fname] = {'data': data, 'headers': headers, 'first_lines': first_lines}
             for h in headers:
                 # exclude TIMESTAMP variables from checks
-                if get_dtype(variable=h, resolution=self.pipeline.record_interval) != 'a25':
+                #if get_dtype(variable=h, resolution=self.pipeline.record_interval) != 'a25':
+                # 20260713 PRI changing 'a25' to 'U25' to handle differences between bytes and strings in Py3+
+                if get_dtype(variable=h, resolution=self.pipeline.record_interval) != 'U25':
                     all_variables.add(h)
                     empty = (numpy.sum(data[h] < NAN_TEST) == num_records)
                     empty_entries[fname][h] = empty
@@ -1005,7 +1007,7 @@ class PipelineMeteoERA(object):
         valid_var_labels = ['Ta', 'Pa', 'VPD', 'WS', 'Precip', 'Rg', 'LWin', 'LWin_calc']
         valid_var_labels_critical = ['Ta', 'Rg']
         valid_var_labels_missing = []
-        with open(era_stat_file, 'rU') as f:
+        with open(era_stat_file, 'r', encoding='latin-1') as f:
             lines = f.readlines()
         for line in lines[1:]:
             l = line.strip().split(',')
@@ -1692,7 +1694,7 @@ class PipelineNEEPartitionDT(object):
                     if not os.path.isfile(error_filename):
                         lines2append += 'site_year_nee_des,begin,end\n'
                     lines2append += e.line2add + '\n'
-                    with open(error_filename, "a") as f:
+                    with open(error_filename, "a", encoding='utf-8') as f:
                         f.write(lines2append)
                     log.warning('Added line "{line}" to error file "{f}"'.format(line=e.line2add, f=error_filename))
 
@@ -1990,7 +1992,7 @@ class PipelinePrepareURE(object):
                     # load NT
                     nt_filename = os.path.join(self.pipeline.nee_partition_nt.nee_partition_nt_dir, generic_filename)
                     if test_file(tfile=nt_filename, label='ure.run', log_only=True):
-                        with open(nt_filename, 'r') as f:
+                        with open(nt_filename, 'r', encoding='latin-1') as f:
                             header_line = f.readline()
                             input_headers = [i.strip().replace('.', '__').lower() for i in header_line.strip().split(',')]
                         reco_idx, gpp_idx = input_headers.index('reco_2'), input_headers.index('gpp_2'),
@@ -2035,7 +2037,7 @@ class PipelinePrepareURE(object):
                     # load DT
                     dt_filename = os.path.join(self.pipeline.nee_partition_dt.nee_partition_dt_dir, generic_filename)
                     if test_file(tfile=dt_filename, label='ure.run', log_only=True):
-                        with open(dt_filename, 'r') as f:
+                        with open(dt_filename, 'r', encoding='latin-1') as f:
                             header_line = f.readline()
                             input_headers = [i.strip().replace('.', '__').lower() for i in header_line.strip().split(',')]
                         reco_idx, gpp_idx = input_headers.index('reco_hblr'), input_headers.index('gpp_hblr'),
@@ -2386,10 +2388,10 @@ class PipelineFLUXNET(object):
             for entry in self.zip_manifest_entries:
                 self.zip_manifest_lines.append(','.join(entry) + '\n')
             log.debug("Pipeline fluxnet writing site CSV manifest file: {f}".format(f=self.csv_manifest_file))
-            with open(self.csv_manifest_file, 'w') as f:
+            with open(self.csv_manifest_file, 'w', encoding='utf-8') as f:
                 f.writelines(self.csv_manifest_lines)
             log.debug("Pipeline fluxnet writing site ZIP manifest file: {f}".format(f=self.zip_manifest_file))
-            with open(self.zip_manifest_file, 'w') as f:
+            with open(self.zip_manifest_file, 'w', encoding='utf-8') as f:
                 f.writelines(self.zip_manifest_lines)
 
             self.post_validate()

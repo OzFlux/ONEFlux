@@ -14,7 +14,7 @@ log = logging.getLogger(__name__)
 
 def read_config(file_config):
     # importo il file di configurazione
-    with open(file_config) as f:
+    with open(file_config, encoding='latin-1') as f:
         for line in f.readlines():
             if line.startswith('#'):
                 continue
@@ -52,7 +52,7 @@ def read_config(file_config):
                 weather_period = float(line[1])
             if line[0] == 'pixel':
                 pixel = line[1]
-                
+
     return {'name_path_weather': name_path_weather,
          'name_path_reanalysis': name_path_reanalysis,
          'name_path_out': name_path_out,
@@ -71,8 +71,8 @@ def read_config(file_config):
 def gapfilling(file_config):
     '''
     Previously, command line to run:
-    $ python gapfilling.py config_all.txt    
-    
+    $ python gapfilling.py config_all.txt
+
     Current implementation, example call:
     > gapfilling('./config_all.txt')
     '''
@@ -80,7 +80,7 @@ def gapfilling(file_config):
     dict_config = read_config(file_config)
     id_lwdown_calc=7
     id_snow=8
-    
+
     log.debug('Treatment for site: {s}'.format(s=dict_config['Site']))
     for k,v in list(dict_config.items()):
         log.debug('Entry [{k}] = {v}'.format(k=k, v=v))
@@ -94,14 +94,14 @@ def gapfilling(file_config):
     climato_period = clim_dict['climato_period']
     avg = clim_dict['avg']
     climatoshift = clim_dict['climatoshift']
-    
+
     for k in range(len(clim)):
        clim[k]=N.array(clim[k],float)
     # Time frequency of clim data (in hours)
     #   climato_period is set when calling read_climatology function
     diff_clim_weather=(int)(climato_period/dict_config['timeres'])
-    
-    #------------------------------------------------------------------------------------------- 
+
+    #-------------------------------------------------------------------------------------------
     # Download of the weather variables from FLUXNET dataset
     # for the i_th site stored in the site TXT file
     year=dict_config['FirstY']
@@ -111,48 +111,48 @@ def gapfilling(file_config):
     year_length=[]
     julian.extend((list(range(len(weather[0])))+N.ones(1)/2.)/N.array(24./dict_config['timeres']))
     year_length.extend(list(range(len(weather[0])))*N.array(0.)+N.array(len(weather[0])/(24./dict_config['timeres'])))
-    
+
     for j in range(dict_config['LastY']-dict_config['FirstY']):
        year=dict_config['FirstY']+j+1
        filename=dict_config['name_path_weather']+dict_config['Site']+'_'+str(year)+'_synth_hourly_allvars.csv'
        weather_year=read_weather_papale(dict_config['name_path_weather'],dict_config['Site'],1,dict_config['timeres'],str(year))
-       for k in range(len(weather_year)):      
+       for k in range(len(weather_year)):
           weather[k].extend(weather_year[k])
        julian.extend((list(range(len(weather_year[0])))+N.ones(1)/2.)/N.array(24./dict_config['timeres']))
        year_length.extend(list(range(len(weather_year[0])))*N.array(0.)+len(weather_year[0])/(24./dict_config['timeres']))
-    
+
     for k in range(len(weather)):
        weather[k]=N.array(weather[k],float)
-       
+
     julian=N.array(julian)
     year_length=N.array(year_length)
-    
+
     weather_qc=N.array(weather)
     weather_qc=N.where(weather_qc==-9999,0,1)
-    
+
     if (len(weather[0])/len(clim[0]) != (climato_period/dict_config['timeres'])):
        log.debug('For {s}'.format(s=dict_config['Site']))
        msg = 'Timelength of Clim and Weather datasets do not match'
        log.critical(msg)
        raise ONEFluxError(msg)
-    
-    
+
+
     #-------------------------------------------------------------------------------------------
     # Fill the gaps in the meteorological fields
     [clim_weather_period,weather_all_gapfill,weather_gapfill,weather_clim_period_gapfill,weather_clim_period_nogap,
      weather_clim_period,clim_nogap,stat]=gap_fill_func(weather,clim,diff_clim_weather,dict_config['timeres'],climato_period,
                                                         julian,year_length,dict_config['Lon'],dict_config['Lat'],dict_config['gapmax'],avg,climatoshift,dict_config['UTCtime'])
-    
+
     if not os.path.exists(dict_config['name_path_out']):
         os.makedirs(dict_config['name_path_out'])
-    
+
     write_stat(weather,clim_nogap,weather_clim_period_nogap,dict_config['UTCtime'],dict_config['timeres'],dict_config['name_path_out'],dict_config['Site'])
-    
+
     write_stat_30min(weather,weather_all_gapfill,dict_config['UTCtime'],dict_config['timeres'],dict_config['name_path_out'],dict_config['Site'])
     write_stat_30min(weather,clim_weather_period,dict_config['UTCtime'],dict_config['timeres'],dict_config['name_path_out'],dict_config['Site']+'_nocorr')
-    
+
     write_csv(weather_all_gapfill,dict_config['FirstY'],dict_config['LastY'],dict_config['timeres'],dict_config['Site'],dict_config['name_path_out'])
-    
+
     write_csv(clim_weather_period,dict_config['FirstY'],dict_config['LastY'],dict_config['timeres'],dict_config['Site']+'_nocorr',dict_config['name_path_out'])
 
     log.debug(dict_config['name_path_out'])

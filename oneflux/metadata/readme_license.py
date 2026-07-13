@@ -19,8 +19,8 @@ CODE_DIR = os.path.dirname(os.path.abspath(__file__))
 LICENSE_FILEPATH = os.path.join(CODE_DIR, 'fluxnet_data_docs', 'DATA_POLICY_LICENSE_INSTRUCTIONS.txt')
 README_FILEPATH = os.path.join(CODE_DIR, 'fluxnet_data_docs', 'README.txt')
 
-with open(LICENSE_FILEPATH, 'r') as f:
+with open(LICENSE_FILEPATH, 'r', encoding='latin-1') as f:
     LICENSE_TEXT = f.read()
 
-with open(README_FILEPATH, 'r') as f:
+with open(README_FILEPATH, 'r', encoding='latin-1') as f:
     README_TEXT = f.read()

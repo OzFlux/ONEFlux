@@ -74,7 +74,7 @@ def load_years(siteid, sitedir, version_data, version_processing, prodfile_years
     prodfile_years = prodfile_years_template.format(s=siteid, sd=sitedir, vd=version_data, vp=version_processing)
     if not os.path.isfile(prodfile_years):
         raise ONEFluxError("{s}: product site years file not found: {f}".format(s=siteid, f=prodfile_years))
-    with open(prodfile_years, 'r') as f:
+    with open(prodfile_years, 'r', encoding='latin-1') as f:
         lines = f.readlines()
     #header = lines[0].strip.split(',')
     first_year, last_year = lines[1].strip().split(',')
@@ -85,7 +85,9 @@ def load_years(siteid, sitedir, version_data, version_processing, prodfile_years
 def get_dtype(variable, resolution):
     for s in STRTEST_STANDARD:
         if s.lower() in variable.lower():
-            return 'a25'
+            # 20260713 PRI changing 'a25' to 'U25' to handle differences between bytes and strings in Py3+
+            #return 'a25'
+            return 'U25'
     for s in INTTEST_STANDARD[resolution]:
         if s.lower() == variable.lower():
             return 'i8'
@@ -94,10 +96,13 @@ def get_dtype(variable, resolution):
 def get_fill_value(dtype):
     if dtype == 'a25':
         return ''
+    # 20260713 PRI changing 'a25' to 'U25' to handle differences between bytes and strings in Py3+
+    elif dtype == 'U25':
+        return ''
     elif dtype == 'i8':
         return -9999
     else:
-        return numpy.NaN
+        return numpy.nan
 
 def load_data_file(filename, resolution):
     log.debug("Loading: {f}".format(f=filename))

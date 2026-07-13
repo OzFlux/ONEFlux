@@ -87,7 +87,7 @@ def create_replace_file(filename, timestamped=False):
         base_directory = os.path.dirname(filename)
         if not os.path.exists(base_directory):
             os.makedirs(base_directory)
-    open(filename, 'a').close()
+    open(filename, 'a', encoding='utf-8').close()
     return
 
 
@@ -250,7 +250,7 @@ def last_line(filename):
         raise Exception(msg)
 
     last_line = ''
-    with open(filename, 'rU') as f:
+    with open(filename, 'r', encoding='latin-1') as f:
         f.seek(-1, 2)  # moves 1 back from end (2)
         ch = f.read(1)
         while ch != '\n' or last_line.strip() == '':

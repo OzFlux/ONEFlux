@@ -2,7 +2,7 @@
 oneflux.metadata.bif
 
 For license information:
-see LICENSE file or headers in oneflux.__init__.py 
+see LICENSE file or headers in oneflux.__init__.py
 
 General BIF metadata handling functions for ONEFlux
 
@@ -43,7 +43,7 @@ python BIFONEFlux.py \
 'path_output_varinfo_mm': 'path of destination directory (MM)'
 'path_output_varinfo_ww': 'path of destination directory (WW)'
 'path_output_varinfo_dd': 'path of destination directory (DD)'
-'path_output_varinfo_hh': 'path of destination directory (HH)'    
+'path_output_varinfo_hh': 'path of destination directory (HH)'
 'path_file_varinfo': 'path of the file VARINFO_*'
 'path_file_data_yy': 'path of the file data YY'
 'path_file_data_mm': 'path of the file data MM'
@@ -54,7 +54,7 @@ python BIFONEFlux.py \
 'path_file_definitions_mm': 'path of the file with varinfo definitions (MM) (default is %s)' % DEFINITION_MM
 'path_file_definitions_ww': 'path of the file with varinfo definitions (WW) (default is %s)' % DEFINITION_WW
 'path_file_definitions_dd': 'path of the file with varinfo definitions (DD) (default is %s)' % DEFINITION_DD
-'path_file_definitions_hh': 'path of the file with varinfo definitions (HH) (default is %s)' % DEFINITION_HH    
+'path_file_definitions_hh': 'path of the file with varinfo definitions (HH) (default is %s)' % DEFINITION_HH
 'path_bif_other': 'path folder(s) of BIF to merge'
 '''
 
@@ -81,10 +81,10 @@ def load_csv(filename):
     Load a CSV file into a pandas DataFrame
     trying for single double quotes or dual double quotes
     as escape characters.
-    
+
     Parameters:
     filename (str): Path to the CSV file.
-    
+
     Returns:
     pd.DataFrame: DataFrame containing the CSV data.
     '''
@@ -93,7 +93,7 @@ def load_csv(filename):
     except pd.errors.ParserError as e:
         log.warning("Failed to parse CSV file {filename} with single double quotes, error: {e}".format(filename=filename, e=e))
         try:
-            with open(filename, 'r') as f:
+            with open(filename, 'r', encoding='latin-1') as f:
                 log.warning("Loading file '{filename}', trying handle of dual double quotes".format(filename=filename))
                 content = f.read()
                 df = pd.read_csv(pd.compat.StringIO(content.replace('""', '"')))
@@ -108,7 +108,7 @@ def run_bif(path_file_varinfo, path_file_pipeline, path_00_fp,
             path_output_varinfo_hh, path_output_varinfo_dd, path_output_varinfo_ww, path_output_varinfo_mm, path_output_varinfo_yy,
             path_aux_meteo, path_aux_nee, path_output_merge, zipfilename, path_bif_other=None
             ):
-    
+
     log.info("Generating BIF VAR_INFO and AUX BIF files")
     msg = "Run BIF function using:"
     msg += "path_file_varinfo ({i})".format(i=path_file_varinfo)
@@ -136,10 +136,10 @@ def run_bif(path_file_varinfo, path_file_pipeline, path_00_fp,
     run_var_info(path_file_varinfo=path_file_varinfo, path_file_data=path_file_data_mm, path_00_fp=path_00_fp, path_file_definitions=DEFINITION_MM, path_file_pipeline=path_file_pipeline, path_file_output=path_output_varinfo_mm, zipfilename=zipfilename)
     run_var_info(path_file_varinfo=path_file_varinfo, path_file_data=path_file_data_yy, path_00_fp=path_00_fp, path_file_definitions=DEFINITION_YY, path_file_pipeline=path_file_pipeline, path_file_output=path_output_varinfo_yy, zipfilename=zipfilename)
     # run_var_info(args['path_file_varinfo'], args['path_file_data_dd'], args['path_00_fp'], args['path_file_definitions_dd'], args['path_file_pipeline'], args['path_output_varinfo_dd'])
-    # run_var_info(args['path_file_varinfo'], args['path_file_data_hh'], args['path_00_fp'], args['path_file_definitions_hh'], args['path_file_pipeline'], args['path_output_varinfo_hh'])    
-    # run_var_info(args['path_file_varinfo'], args['path_file_data_dd'], args['path_00_fp'], args['path_file_definitions_dd'], args['path_file_pipeline'], args['path_output_varinfo_dd'])    
+    # run_var_info(args['path_file_varinfo'], args['path_file_data_hh'], args['path_00_fp'], args['path_file_definitions_hh'], args['path_file_pipeline'], args['path_output_varinfo_hh'])
+    # run_var_info(args['path_file_varinfo'], args['path_file_data_dd'], args['path_00_fp'], args['path_file_definitions_dd'], args['path_file_pipeline'], args['path_output_varinfo_dd'])
     # run_var_info(args['path_file_varinfo'], args['path_file_data_ww'], args['path_00_fp'], args['path_file_definitions_ww'], args['path_file_pipeline'], args['path_output_varinfo_ww'])
-    # run_var_info(args['path_file_varinfo'], args['path_file_data_mm'], args['path_00_fp'], args['path_file_definitions_mm'], args['path_file_pipeline'], args['path_output_varinfo_mm'])    
+    # run_var_info(args['path_file_varinfo'], args['path_file_data_mm'], args['path_00_fp'], args['path_file_definitions_mm'], args['path_file_pipeline'], args['path_output_varinfo_mm'])
     # run_var_info(args['path_file_varinfo'], args['path_file_data_yy'], args['path_00_fp'], args['path_file_definitions_yy'], args['path_file_pipeline'], args['path_output_varinfo_yy'])
 
     run_bif_aux(input_path_aux_meteo=path_aux_meteo, input_path_aux_nee=path_aux_nee, file_output_path=path_output_merge, path_file_pipeline=path_file_pipeline, zipfilename=zipfilename)
@@ -203,7 +203,7 @@ def run_bif(path_file_varinfo, path_file_pipeline, path_00_fp,
         to_merge_reord = pd.concat(to_merge_reord,ignore_index=True)
         to_merge_reord.sort_values(by=['GROUP_ID','VARIABLE_GROUP','VARIABLE'],ascending=[True, False,True],inplace=True)
         to_merge_reord.to_csv(path_output_merge,index=False)
-    
+
     # recalculate GROUP_ID
     cnt_grp_id = 0
     cnt_f = 1

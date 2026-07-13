@@ -76,7 +76,7 @@ def run_python(datadir, siteid, sitedir, prod_to_compare, perc_to_compare, years
 
 def load_outputs(filename, delimiter=',', skip_header=1):
     log.debug("Started loading {f}".format(f=filename))
-    with open(filename, 'r') as f:
+    with open(filename, 'r', encoding='latin-1') as f:
         header_line = f.readline()
     headers = [i.strip().replace('.', '__').lower() for i in header_line.strip().split(delimiter)]
     headers = [(h if h not in headers[i + 1:] else h + '_alt') for i, h in enumerate(headers)]
@@ -84,8 +84,10 @@ def load_outputs(filename, delimiter=',', skip_header=1):
     log.debug("Loaded headers: {h}".format(h=headers))
 
     log.debug("Started loading data")
-    dtype = [(i, ('a25' if i.lower() in STRING_HEADERS else FLOAT_PREC)) for i in headers]
-    vfill = [('' if i.lower() in STRING_HEADERS else numpy.NaN) for i in headers]
+    #dtype = [(i, ('a25' if i.lower() in STRING_HEADERS else FLOAT_PREC)) for i in headers]
+    # 20260713 PRI changing 'a25' to 'U25' to handle differences between bytes and strings in Py3+
+    dtype = [(i, ('U25' if i.lower() in STRING_HEADERS else FLOAT_PREC)) for i in headers]
+    vfill = [('' if i.lower() in STRING_HEADERS else numpy.nan) for i in headers]
     # 20260711 PRI added encoding='utf-8'
     data = numpy.genfromtxt(fname=filename, dtype=dtype, names=headers, delimiter=delimiter,
                             skip_header=skip_header, missing_values='-9999,-9999.0,-6999,-6999.0, ',

@@ -2,7 +2,7 @@
 oneflux.partition.nighttime
 
 For license information:
-see LICENSE file or headers in oneflux.__init__.py 
+see LICENSE file or headers in oneflux.__init__.py
 
 From scratch implementation from PV-Wave cleaned-up code, nighttime method
 
@@ -36,7 +36,7 @@ def partitioning_nt(datadir, siteid, sitedir, prod_to_compare, perc_to_compare, 
     """
     NT partitioning wrapper function.
     Handles all "versions" (percentiles, CUT/VUT, years, etc)
-    
+
     :param datadir: main data directory (full path)
     :type datadir: str
     :param siteid: site flux id to be processed - in format CC-SSS
@@ -192,14 +192,14 @@ DAY_MIN_SW_IN = 10.0  # minimum shortwave radiation (W m-2) to be considered day
 def flux_partition(data, lat, tempvar='tair', nomsg=False, temp_output_filename=''):
     """
     Main flux partitioning function (for a single dataset)
-    
+
     :param data: data structure for partitioning
     :type data: numpy.ndarray
     :param lat: site latitude
     :type lat: float
     :param tempvar: temperature variable to be used (e.g., tair or tsoil)
     :type tempvar: str
-    :param nomsg: hide messages flag (not used in this implementation) 
+    :param nomsg: hide messages flag (not used in this implementation)
     :type nomsg: boolean
     """
     _log.debug('Started NT flux partition main function')
@@ -283,7 +283,9 @@ def flux_partition(data, lat, tempvar='tair', nomsg=False, temp_output_filename=
                     est_e0_se_list.append(e0_se)
                     est_residuals_list.append(residuals)
                     est_covariance_matrices_list.append(covariance_matrix)
-                    indices_half_list.append(w_where[w_len / 2])
+                    #indices_half_list.append(w_where[w_len / 2])
+                    # 20260712 PRI force integer division in Py3+
+                    indices_half_list.append(w_where[w_len // 2])
                     indices_first_list.append(w_where[0])
                     indices_last_list.append(w_where[-1])
                     indices_len_list.append(w_len)
@@ -305,18 +307,18 @@ def flux_partition(data, lat, tempvar='tair', nomsg=False, temp_output_filename=
 
     # write pvalues, std devs for nee and ta, and optimization status (all jday windows)
     ls_status_output = [','.join([str(j) for j in i]) + '\n' for i in zip(jday_all_list, pvalue_list, nee_std_list, ta_std_list, ls_status_list, ls_msg_list)]
-    with open(temp_output_filename.format(extra='__nlr_status_PY'), 'w') as g:
+    with open(temp_output_filename.format(extra='__nlr_status_PY'), 'w', encoding='utf-8') as g:
         g.writelines(ls_status_output)
     _log.debug("Wrote NLR status per window output: {f}".format(f=ls_status_output))
 
     # write e0 estimates (only computed windows)
     stats_e0_output = [','.join([str(j) for j in i]) + '\n' for i in zip(jday_list, est_e0_list)]
-    with open(temp_output_filename.format(extra='__e0_all_val_PY'), 'w') as g:
+    with open(temp_output_filename.format(extra='__e0_all_val_PY'), 'w', encoding='utf-8') as g:
         g.writelines(stats_e0_output)
 
     # write e0_se estimates (only computed windows)
     stats_e0_se_output = [','.join([str(j) for j in i]) + '\n' for i in zip(jday_list, est_e0_se_list)]
-    with open(temp_output_filename.format(extra='__e0_all_se_PY'), 'w') as g:
+    with open(temp_output_filename.format(extra='__e0_all_se_PY'), 'w', encoding='utf-8') as g:
         g.writelines(stats_e0_se_output)
 
 
@@ -373,15 +375,15 @@ def flux_partition(data, lat, tempvar='tair', nomsg=False, temp_output_filename=
         # write e0_selected estimates, SE, and IDX
         jday_list_selected = list(stats['jday'][e0_selected_idx])
         e0_selected_val_output = [','.join([str(j) for j in i]) + '\n' for i in zip(jday_list_selected, stats[e0_selected_idx]['e0'])]
-        with open(temp_output_filename.format(extra='__e0_selected_val_PY'), 'w') as g:
+        with open(temp_output_filename.format(extra='__e0_selected_val_PY'), 'w', encoding='utf-8') as g:
             g.writelines(e0_selected_val_output)
 
         e0_selected_se_output = [','.join([str(j) for j in i]) + '\n' for i in zip(jday_list_selected, stats[e0_selected_idx]['e0_se'])]
-        with open(temp_output_filename.format(extra='__e0_selected_se_PY'), 'w') as g:
+        with open(temp_output_filename.format(extra='__e0_selected_se_PY'), 'w', encoding='utf-8') as g:
             g.writelines(e0_selected_se_output)
 
         e0_selected_idx_output = [','.join([str(j) for j in i]) + '\n' for i in zip(jday_list_selected, e0_selected_idx)] # not full array idx, just window idx
-        with open(temp_output_filename.format(extra='__e0_selected_idx_PY'), 'w') as g:
+        with open(temp_output_filename.format(extra='__e0_selected_idx_PY'), 'w', encoding='utf-8') as g:
             g.writelines(e0_selected_idx_output)
 
 
@@ -494,7 +496,7 @@ def flux_partition(data, lat, tempvar='tair', nomsg=False, temp_output_filename=
 def reanalyse_rref(data, e0, tempvar='tair', step=4, moving_window=8):
     """
     Estimates reference respiration (rref) values based on fixed
-    temperature sensitivity value (e0)  
+    temperature sensitivity value (e0)
 
     :param data: data structure for partitioning
     :type data: numpy.ndarray
@@ -530,6 +532,7 @@ def reanalyse_rref(data, e0, tempvar='tair', step=4, moving_window=8):
             mask2 = (julday_int >= j) & (julday_int < (j + moving_window))
             idx2 = numpy.where(mask2)[0]
             count2 = numpy.sum(mask2)
+            # 20260712 PRI BEWARE INTEGER DIVISION IN Py3+
             #mid = idx2[count2 / 2] # unused step (?)
             mid = int(numpy.average(idx))
             e0_average = numpy.average(e0_array[mask])
@@ -575,13 +578,13 @@ def reanalyse_rref(data, e0, tempvar='tair', step=4, moving_window=8):
 def ipolmiss(data, variable):
     """
     Interpolates missing values in data for variable
-    (changes data object directly)  
+    (changes data object directly)
 
     Note: original code allowed multiple variables to be interpolated
           in a single call to ipolmiss, but only used as a single variable
           at a time; this implementation assumes single variable for
           each call
-    
+
     :param data: data structure for partitioning
     :type data: numpy.ndarray
     :param variable: variable to be interpolated
@@ -614,7 +617,7 @@ def ipolmiss(data, variable):
             _log.error("ipolmiss ({v}) too few elements: {c}".format(v=variable, c=count))
 
         # create interpolation function
-        sp_interp_function = interp1d(duration, data[variable][mask], kind='linear', bounds_error=False, fill_value=numpy.NaN)
+        sp_interp_function = interp1d(duration, data[variable][mask], kind='linear', bounds_error=False, fill_value=numpy.nan)
 
         # apply interpolation function to full extent of dataset
         duration_full = [i - julday[mask][0] for i in julday]
@@ -630,8 +633,8 @@ def ipolmiss(data, variable):
 def ipolmiss_vector(array, order, exact=True):
     """
     Interpolates array
-    (TODO: finish implementation; not used in main branch of processing code) 
-    
+    (TODO: finish implementation; not used in main branch of processing code)
+
     :param array: array to be interpolated
     :type array: numpy.ndarray (1D)
     :param order: order of polinomial to be used
@@ -676,7 +679,7 @@ BR_PERC = 10.0
 def nlinlts1(data, func=lloyd_taylor, depvar='neenight', indepvar='tair', npara=2, xguess=[2.0, 200.0], trim_perc=BR_PERC):
     """
     Main non-linear least-squares driver function
-    
+
     :param data: data structure for partitioning
     :type data: numpy.ndarray
     :param func: function to be optimized
@@ -687,7 +690,7 @@ def nlinlts1(data, func=lloyd_taylor, depvar='neenight', indepvar='tair', npara=
     :type indepvar: str
     :param npara: number of parameters to be optimized
     :type npara: int
-    :param xguess: list with initial/starting guesses for variables to be optimized 
+    :param xguess: list with initial/starting guesses for variables to be optimized
     :type xguess: list
     :param trim_perc: precentage to trim from residual values
     :type trim_perc: float
@@ -813,7 +816,7 @@ def pct(array, percent):
     """
     Calculates "percent" percentile of array -- not really a percentile,
     but similar intention. Following implementation in original code.
-    
+
     :param array: 1-d array to be used in calculation
     :type array: numpy.ndarray
     :param percent: target percent value for percentile
@@ -854,16 +857,16 @@ NO_CONVERGENCE_RETRY = 20  # multiplicative factor to increase number of iterati
 def least_squares(func, initial_guess, entries, iterations=None, stop=False, return_residuals_cov_mat=False):
     """
     Wrapper for least squares paramater optimization
-    
+
     Function used here (legacy wrapper):
     https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.leastsq.html
-    
+
     Alternative function (more options, better documented, requires more config):
     https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.least_squares.html
-    
+
     Underlying method implementation (from MINPACK Fortran implementation):
     https://www.math.utah.edu/software/minpack/minpack/lmdif.html
-    
+
     :param func: function with N parameters to be optimized
     :type func: function
     :param initial_guess: array with initial guess for N parameters
@@ -914,7 +917,7 @@ def compu(data, func, columns, parameters={}, skip_if_present=False, no_missing=
     """
     Computes function on columns [1:] of data array, assigning result to first column [0]
     Uses actual functions and not text expressions as in the original PV-Wave code
-    
+
     :param data: data structure for partitioning
     :type data: numpy.ndarray
     :param func: function to be called with parameters from column

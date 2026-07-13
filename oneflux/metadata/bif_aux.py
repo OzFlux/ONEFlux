@@ -30,7 +30,7 @@ GRP_ERA_DOWN = ['ERA_SLOPE','ERA_INTERCEPT','ERA_RMSE','ERA_CORRELATION']
 GRP_UST_THR = ['USTAR_MP_METHOD','USTAR_CP_METHOD']
 
 def recalculateIDs(df):
-    df['IDnew'] = numpy.NaN
+    df['IDnew'] = numpy.nan
     cntID = 0
     # IDs change for each line
     for xx_method in['USTAR_MP_METHOD','USTAR_CP_METHOD','NEE_CUT_USTAR50','NEE_VUT_USTAR50']:

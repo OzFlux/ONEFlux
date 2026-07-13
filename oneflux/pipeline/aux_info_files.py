@@ -2,7 +2,7 @@
 oneflux.pipeline.aux_info_files
 
 For license information:
-see LICENSE file or headers in oneflux.__init__.py 
+see LICENSE file or headers in oneflux.__init__.py
 
 Handling of auxiliary and info files
 
@@ -115,7 +115,7 @@ def generate_meteo(siteid, sitedir, first_year, last_year, version_data, version
     }
 
     lines = []
-    with open(filename, 'r') as f:
+    with open(filename, 'r', encoding='latin-1') as f:
         lines = f.readlines()
 
     c_var, c_slope, c_intercept, c_rmse, c_corr = 0, 1, 2, 3, 4
@@ -158,7 +158,7 @@ def generate_meteo(siteid, sitedir, first_year, last_year, version_data, version
 
     output_filename = prodfile_aux_template.format(s=siteid, sd=sitedir, aux='AUXMETEO', fy=first_year, ly=last_year, vd=version_data, vp=version_processing)
     log.info("{s}: writing auxiliary METEO file: {f}".format(s=siteid, f=output_filename))
-    with open(output_filename, 'w') as f:
+    with open(output_filename, 'w', encoding='utf-8') as f:
         f.writelines(output_lines)
     log.debug("{s}: finished generation of AUXMETEO file: {f}".format(s=siteid, f=output_filename))
 
@@ -168,7 +168,7 @@ def generate_meteo(siteid, sitedir, first_year, last_year, version_data, version
 def load_csv_lines(filename):
     if not os.path.isfile(filename):
         return []
-    with open(filename, 'r') as f:
+    with open(filename, 'r', encoding='latin-1') as f:
         lines = f.readlines()
     output_lines = []
     for line in lines:
@@ -319,7 +319,7 @@ def generate_nee(datadir, siteid, sitedir, first_year, last_year, version_data, 
         method_line_num = None
         if not os.path.isfile(nee_info):
             raise ONEFluxError("NEE info file not found: {f}".format(f=nee_info))
-        with open(nee_info, 'r') as f:
+        with open(nee_info, 'r', encoding='latin-1') as f:
             lines = f.readlines()
         for line_num, line in enumerate(reversed(lines)):
             # NEE REF VUT
@@ -417,7 +417,7 @@ def generate_nee(datadir, siteid, sitedir, first_year, last_year, version_data, 
                 if not os.path.isfile(unc_info):
                     raise ONEFluxError("UNC info file not found: {f}".format(f=unc_info))
             log.debug("{s}: processing file: {f}".format(s=siteid, f=unc_info))
-            with open(unc_info, 'r') as f:
+            with open(unc_info, 'r', encoding='latin-1') as f:
                 lines = f.readlines()
             for line in reversed(lines):
                 # RECO/GPP REF VUT
@@ -570,7 +570,7 @@ def generate_nee(datadir, siteid, sitedir, first_year, last_year, version_data, 
 
     output_filename = prodfile_aux_template.format(s=siteid, sd=sitedir, aux='AUXNEE', fy=first_year, ly=last_year, vd=version_data, vp=version_processing)
     log.info("{s}: writing auxiliary NEE file: {f}".format(s=siteid, f=output_filename))
-    with open(output_filename, 'w') as f:
+    with open(output_filename, 'w', encoding='utf-8') as f:
         f.writelines(output_lines)
     log.debug("{s}: finished generation of AUXNEE file: {f}".format(s=siteid, f=output_filename))
 

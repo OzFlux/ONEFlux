@@ -2,7 +2,7 @@
 oneflux.metadata.bif_var_info
 
 For license information:
-see LICENSE file or headers in oneflux.__init__.py 
+see LICENSE file or headers in oneflux.__init__.py
 
 Variable information BIF metadata handling functions for ONEFlux
 
@@ -60,16 +60,16 @@ def addFirstVarInfo(v_nameL,firstValid,df_varinfo):
             ],ignore_index=True)
             df_varinfo = pd.concat([df_varinfo,df_varinfo1],ignore_index=True)
             to_add.append(df_varinfo1)
-    
+
     log.info('[CHECK MISSING VARIABLE in VARINFO] check variables found in DATA but missing in VARINFO ...completed')
 
     return df_varinfo,to_add
-    
+
 def checkMultipleGROUP_ID(df):
     #TO CHECK
     uni_grp = df['GROUP_ID'].unique().tolist()
-    
-    while len(uni_grp) > 0: 
+
+    while len(uni_grp) > 0:
         suby = df.loc[(df['GROUP_ID'] == uni_grp[0])]
         vname = suby.loc[(suby['VARIABLE'] == 'VAR_INFO_VARNAME'),'DATAVALUE'].unique().tolist()
         if (len(vname) == 1) or (len(vname) == 0):
@@ -82,7 +82,7 @@ def checkMultipleGROUP_ID(df):
         log.warning('VAR_INFO_VARNAME: %s; GROUP_ID: %d replaced as %d' % (vname[0], new_id))
         df.loc[((df['VAR_INFO_VARNAME'] == vname[0]) & (df['GROUP_ID'] == uni_grp[0])),'GROUP_ID'] = new_id
     return df
-    
+
 def fixLengthDate(date_or):
     """ add date are fixed as YYYYMMDDHHMN (column: 'TIMESTAMP_fix')"""
     if isinstance(date_or,str):
@@ -108,19 +108,20 @@ def fixLengthDate(date_or):
     #log.info('fixed value:    %d' % TIMESTAMP_fix)
     if isinstance(date_or,str):
         TIMESTAMP_fix = str(TIMESTAMP_fix)
-    
+
     return TIMESTAMP_fix
 
 
 def getFirstValidFrom00fp(dir_00_fp):
-    
+
     dict_02 = {}
     for root02,dir02,file02 in os.walk(dir_00_fp):
         for ff in file02:
             if '_qcv_' in ff:
                 log.info('open file: %s' % os.path.join(root02,ff))
                 nr_h = 0
-                with open(os.path.join(root02,ff)) as fn:
+                # 20260713 PRI added encoding='latin-1' to deal with special characters
+                with open(os.path.join(root02,ff), encoding='latin-1') as fn:
                     for line in fn.readlines():
                         if line.startswith('TIMESTAMP_START'):
                             break
@@ -143,7 +144,7 @@ def getFirstValidFrom00fp(dir_00_fp):
                         continue
                     if col =='des_file':
                         continue
-                    df.loc[(df[col] < -9990),col] = numpy.NaN
+                    df.loc[(df[col] < -9990),col] = numpy.nan
                     if not col in list(dict_02.keys()):
                         dict_02[col] = []
                     dict_02[col].append(df[['TIMESTAMP_START',col]])#,'file','des_file'
@@ -153,7 +154,7 @@ def getFirstValidFrom00fp(dir_00_fp):
                             if not col_1 in list(dict_02.keys()):
                                 dict_02[col_1] = []
                             dict_02[col_1].append(df[['TIMESTAMP_START',col]])#,'file','des_file'
-                        
+
     # concat years and get first valid value
     firstValid = {'variable': [], 'TIMESTAMP_START': []}
     data_ts = []
@@ -166,14 +167,14 @@ def getFirstValidFrom00fp(dir_00_fp):
             # add date of SPECIAL_CASE_VAR_NAME
             firstValid['variable'].append(SPECIAL_CASE_VAR_NAME)
             firstValid['TIMESTAMP_START'].append(v1.loc[v1.index[0],'TIMESTAMP_START'])
-            
+
         v1.dropna(inplace=True)
         v1.drop_duplicates(inplace=True)
         v1.sort_values(by = ['TIMESTAMP_START'],inplace=True)
         v1.reset_index(inplace=True,drop=True)
         firstValid['variable'].append(k1)
         firstValid['TIMESTAMP_START'].append(v1.loc[v1.index[0],'TIMESTAMP_START'])
-    
+
     firstValid = pd.DataFrame.from_dict(firstValid)
     data_ts = pd.DataFrame.from_dict({'TIMESTAMP_START': data_ts})
 
@@ -221,7 +222,7 @@ def fillVarInfoDate(df_varinfo,firstValid):
     if len(to_add) > 0:
         to_add = pd.concat(to_add,ignore_index=True)
         to_add['DATAVALUE'] = to_add['DATAVALUE'].astype(str)
-        
+
         df_varinfo = pd.concat([df_varinfo,to_add],ignore_index=True)
         df_varinfo.sort_values(by=['GROUP_ID'],inplace=True)
         df_varinfo.reset_index(inplace=True,drop=True)
@@ -229,7 +230,7 @@ def fillVarInfoDate(df_varinfo,firstValid):
     log.info('[FILL VAR_INFO_DATE] dataset %d row%s' % (df_varinfo.shape[0],'s' if df_varinfo.shape[0] > 1 else ''))
 
     return df_varinfo
-    
+
 def removeDuplicatesInGROUP_ID(df_varinfo):
     """different GROUP_ID but same informations"""
     grp_id_u = df_varinfo['GROUP_ID'].unique()
@@ -261,7 +262,7 @@ def checkVarnameVarHeight(df_varinfo):
         if sum((suby['VARIABLE'] == 'VAR_INFO_DATE')) > 0:
             idct_v['vd'] = suby.loc[(suby['VARIABLE'] == 'VAR_INFO_DATE'),'DATAVALUE'].values
         else:
-            idct_v['vd'] = [numpy.NaN]
+            idct_v['vd'] = [numpy.nan]
         merge_grp.append(pd.DataFrame.from_dict(idct_v))
     merge_grp = pd.concat(merge_grp,ignore_index=True)
     no_replicates = []
@@ -275,7 +276,7 @@ def checkVarnameVarHeight(df_varinfo):
         else:
             w = ((merge_grp['vn'] == ref['vn']) &
                 (merge_grp['vd'] == ref['vd']))
-        
+
         if sum(w) > 0:
             log.info('[CHECK REPLICATES VARNAME+VARDATE no VARHEIGHT] dataset %d row%s' % (df_varinfo.shape[0],'s' if df_varinfo.shape[0] > 1 else ''))
             log.warning('[CHECK REPLICATES VARNAME+VARDATE no VARHEIGHT] [REFERENCE] GROUP_ID: %d and [COMPARISON] GROUP_ID: %s have identical VAR_INFO_VARNAME: %s and VAR_INFO_DATE: %s but different VAR_INFO_HEIGHT: %s' % (
@@ -291,10 +292,10 @@ def checkVarnameVarHeight(df_varinfo):
     return df_varinfo
 
 def removeReplicatesGRPvarinfo(df_to_check=None):
-    
+
     msg_1 = '[CHECK DUPLICATES GROUP WITH SAME VAR_INFO_VARNAME] dataset %d row%s' % (df_to_check.shape[0],'s' if df_to_check.shape[0] > 1 else '')
     log.info(msg_1)
-        
+
     vname_list = df_to_check.loc[(df_to_check['VARIABLE'] == 'VAR_INFO_VARNAME'),'DATAVALUE'].unique().tolist()
     for vname in vname_list:
         grp_id_v = df_to_check.loc[(df_to_check['DATAVALUE'] == vname),'GROUP_ID'].unique().tolist()
@@ -302,7 +303,7 @@ def removeReplicatesGRPvarinfo(df_to_check=None):
             continue
         msg_1 = '[CHECK DUPLICATES GROUP WITH SAME VAR_INFO_VARNAME] check duplicates group with VAR_INFO_VARNAME %s (%d group%s)' % (vname,len(grp_id_v),'s' if len(grp_id_v) > 1 else '')
         log.info(msg_1)
-            
+
         for grp_id_ref in grp_id_v:
             if sum(df_to_check['GROUP_ID'] == grp_id_ref) == 0:
                 continue
@@ -318,7 +319,7 @@ def removeReplicatesGRPvarinfo(df_to_check=None):
                             grp_id_ref,grp_ref.shape[0],'s' if grp_ref.shape[0] > 1 else '',
                             grp_id_cmp,grp_cmp.shape[0],'s' if grp_cmp.shape[0] > 1 else '')
                 log.info(msg_1)
-                    
+
                 grp_ref.set_index('VARIABLE',inplace=True)
                 grp_cmp.set_index('VARIABLE',inplace=True)
                 grp_ref = grp_ref.add_suffix('__ref')
@@ -335,7 +336,7 @@ def removeReplicatesGRPvarinfo(df_to_check=None):
                         if subset_merge.loc[idx,'%s__ref' % col] == subset_merge.loc[idx,'%s__cmp' % col]:
                             continue
                         isDiff = 1
-                        
+
                         msg_1 = '[CHECK DUPLICATES GROUP WITH SAME VAR_INFO_VARNAME] VAR_INFO_VARNAME: %s; VARIABLE: %s; %s are different; "%s" in GROUP_ID %d (reference) and "%s" in GROUP_ID %d (comparison)' % (
                             vname,idx,col,
                             subset_merge.loc[idx,'%s__ref' % col],grp_id_ref,
@@ -357,10 +358,10 @@ def removeReplicatesGRPvarinfo(df_to_check=None):
     msg_1 = '[CHECK DUPLICATES GROUP WITH SAME VAR_INFO_VARNAME] dataset %d row%s' % (df_to_check.shape[0],'s' if df_to_check.shape[0] > 1 else '')
     log.info(msg_1)
     return df_to_check
-    
+
 def dict2ONEFluxPipelineLog(path_file_pipeline):
     """
-    get informations (as dictionary) from command line reported in the file ONEFlux_pipeline_*.log 
+    get informations (as dictionary) from command line reported in the file ONEFlux_pipeline_*.log
 
     ONEFlux Pipeline: keyword arguments: {
          'nee_partition_nt_execute': True,
@@ -397,7 +398,7 @@ def dict2ONEFluxPipelineLog(path_file_pipeline):
          'fluxnet2015_execute': True}
     """
     pipeline_infos = ''
-    with open(path_file_pipeline) as PF:
+    with open(path_file_pipeline, encoding='latin-1') as PF:
         for line in PF.readlines():
             # get sitecode
             if 'Using:command (all), ' in line:
@@ -415,7 +416,7 @@ def dict2ONEFluxPipelineLog(path_file_pipeline):
 
 
 def addGRP_ONEFLUX(pipeline_infos, cnt_grp, BIF, zipfilename):
-    
+
     BIF['SITE_ID'].append(pipeline_infos['sitecode'])
     BIF['GROUP_ID'].append(cnt_grp)
     BIF['VARIABLE_GROUP'].append('GRP_ONEFLUX')
@@ -465,8 +466,8 @@ def addGRP_ONEFLUX(pipeline_infos, cnt_grp, BIF, zipfilename):
     PRODUCT_PROCESSING_DATE = datetime.datetime.now()
     PRODUCT_PROCESSING_DATE = '%04d%02d%02d' % (PRODUCT_PROCESSING_DATE.year,PRODUCT_PROCESSING_DATE.month,PRODUCT_PROCESSING_DATE.day)
     BIF['DATAVALUE'].append(PRODUCT_PROCESSING_DATE)
-    
-    ### 
+
+    ###
     # BIF['SITE_ID'].append(pipeline_infos['sitecode'])
     # BIF['GROUP_ID'].append(cnt_grp)
     # BIF['VARIABLE_GROUP'].append('GRP_ONEFLUX')
@@ -490,7 +491,7 @@ def addGRP_ONEFLUX(pipeline_infos, cnt_grp, BIF, zipfilename):
     # BIF['VARIABLE_GROUP'].append('GRP_ONEFLUX')
     # BIF['VARIABLE'].append('PRODUCT_DOWNLOAD_LINK')
     # BIF['DATAVALUE'].append('TODO')
-    
+
     return BIF
 
 
@@ -522,7 +523,7 @@ def getDefinitionByVariable(v_name,df_definitions):
             df_definitions_1 = df_definitions.loc[(df_definitions['Variable'] == 'RECO_DT_VUT_XX')].copy()
         elif v_name.startswith('GPP_DT_VUT_'):
             df_definitions_1 = df_definitions.loc[(df_definitions['Variable'] == 'GPP_DT_VUT_XX')].copy()
-    
+
     return df_definitions_1
 
 def calendarGROUP_ID(data_ts,df_varinfo,firstValid):
@@ -559,7 +560,7 @@ def calendarGROUP_ID(data_ts,df_varinfo,firstValid):
         grp_date.sort_values(by=['VARINFO_DATE'],inplace=True)
         grp_date.reset_index(inplace=True,drop=True)
         # insert group
-        df_data_grp_id[vInfo1+'__cal'] = numpy.NaN
+        df_data_grp_id[vInfo1+'__cal'] = numpy.nan
         for idx in grp_date.index:
             df_data_grp_id.loc[( df_data_grp_id[col_timestamp] > grp_date.loc[idx,'VARINFO_DATE'] ),vInfo1+'__cal'] = grp_date.loc[idx,'GROUP_ID']
 
@@ -584,7 +585,7 @@ def calendarGROUP_ID(data_ts,df_varinfo,firstValid):
                 's' if len(df_data_grp_id.loc[ck_condition,vname].unique().tolist()) > 1 else '',
                 '; '.join(['%d' % gx for gx in df_data_grp_id.loc[ck_condition,vname].unique().tolist()])
             ))
-            df_data_grp_id.loc[ck_condition,vname] = numpy.NaN
+            df_data_grp_id.loc[ck_condition,vname] = numpy.nan
             log.info('[CREATE CALENDAR FOR GROUP_ID] %d missing GROUP_ID after filter' % (sum(pd.isnull(df_data_grp_id[vname]))))
             cnt_changed = cnt_changed + 1
     log.info('%d GROUP_ID%s in VARINFO dataset filtered by first valid values for each variable' % (cnt_changed,'s' if cnt_changed > 1 else ''))
@@ -594,7 +595,7 @@ def calendarGROUP_ID(data_ts,df_varinfo,firstValid):
 
 
 def run_var_info(zipfilename, path_file_varinfo=None, path_file_data=None, path_00_fp=None, path_file_definitions=None, path_file_pipeline=None, path_file_output=None):
-    
+
     run_time = datetime.datetime.now()
     run_time_str = '%04d%02d%02d%02d%02d%02d' % (
         run_time.year,
@@ -603,7 +604,7 @@ def run_var_info(zipfilename, path_file_varinfo=None, path_file_data=None, path_
         run_time.hour,
         run_time.minute,
         run_time.second)
-    
+
     log = logging.getLogger(__name__)
     log.info('zipfilename:           %s' % zipfilename)
     log.info('path_file_varinfo:     %s' % path_file_varinfo)
@@ -611,10 +612,10 @@ def run_var_info(zipfilename, path_file_varinfo=None, path_file_data=None, path_
     log.info('path_file_definitions: %s' % path_file_definitions)
     log.info('path_file_pipeline:    %s' % path_file_pipeline)
     log.info('path_file_output:      %s' % path_file_output)
-    
+
     # import file from 02_qc_auto and TIMESTAMP_START for the first date valuesfor each variable
     firstValid, data_ts = getFirstValidFrom00fp(path_00_fp)
-    
+
     # import definitions file
     log.info('open DEFINITION file: %s' % (path_file_definitions))
     df_definitions = pd.read_csv(path_file_definitions,sep = '\|\|', encoding='iso-8859-1',engine='python')
@@ -637,8 +638,8 @@ def run_var_info(zipfilename, path_file_varinfo=None, path_file_data=None, path_
             except:
                 log.error('check character to the line %d (invalid unicode)' % nR)
                 raise
-            
-            
+
+
     log.info('%d rows in dataset VARINFO' % df_varinfo.shape[0])
     log.info('drop rows with NA')# remove empty
     df_varinfo.dropna(inplace=True)
@@ -649,8 +650,8 @@ def run_var_info(zipfilename, path_file_varinfo=None, path_file_data=None, path_
 
     # fix VAR_INFO_DATE
     for idx in df_varinfo.index:
-        if df_varinfo.loc[idx,'VARIABLE'] == 'VAR_INFO_DATE':            
-            df_varinfo.loc[idx,'DATAVALUE'] = fixLengthDate(df_varinfo.loc[idx,'DATAVALUE'])            
+        if df_varinfo.loc[idx,'VARIABLE'] == 'VAR_INFO_DATE':
+            df_varinfo.loc[idx,'DATAVALUE'] = fixLengthDate(df_varinfo.loc[idx,'DATAVALUE'])
     # fill missing VARINFO_DATE
     df_varinfo = fillVarInfoDate(df_varinfo,firstValid)
     # remove duplicates inside the groups
@@ -676,8 +677,8 @@ def run_var_info(zipfilename, path_file_varinfo=None, path_file_data=None, path_
     col_timestamp = 'TIMESTAMP_START' if 'TIMESTAMP_START' in df_data else 'TIMESTAMP'
     df_data['TIMESTAMP_START_calc'] = df_data[col_timestamp].copy()
     # fix date values (YYYYMMDDHHMN)
-    for idx in df_data.index:        
-        df_data.loc[idx,'TIMESTAMP_START_calc'] = fixLengthDate(df_data.loc[idx,'TIMESTAMP_START_calc'])        
+    for idx in df_data.index:
+        df_data.loc[idx,'TIMESTAMP_START_calc'] = fixLengthDate(df_data.loc[idx,'TIMESTAMP_START_calc'])
     df_data['TIMESTAMP_START'] = df_data['TIMESTAMP_START_calc'].copy()
     df_data.drop(columns = ['TIMESTAMP_START_calc'],axis=1,inplace=True)
     col_timestamp = 'TIMESTAMP_START'
@@ -711,13 +712,13 @@ def run_var_info(zipfilename, path_file_varinfo=None, path_file_data=None, path_
             BIF['VARIABLE_GROUP'].append('GRP_VAR_INFO')
             BIF['VARIABLE'].append('VAR_INFO_VARNAME')
             BIF['DATAVALUE'].append(v_name)
-            
+
             BIF['SITE_ID'].append(pipeline_infos['sitecode'])
             BIF['GROUP_ID'].append(cnt_grp)
             BIF['VARIABLE_GROUP'].append('GRP_VAR_INFO')
             BIF['VARIABLE'].append('VAR_INFO_UNIT')
             BIF['DATAVALUE'].append(df_definitions_1['Units'].values[0]) # FROM DEFINITIONS FILE
-            
+
             BIF['SITE_ID'].append(pipeline_infos['sitecode'])
             BIF['GROUP_ID'].append(cnt_grp)
             BIF['VARIABLE_GROUP'].append('GRP_VAR_INFO')
@@ -732,7 +733,7 @@ def run_var_info(zipfilename, path_file_varinfo=None, path_file_data=None, path_
             time_to_add = '%d' % (df_data.loc[df_data.index[0],col_timestamp])
             BIF['DATAVALUE'].append(time_to_add) #[:len('YYYYMMDD')] )# FROM DATASET (if not reported in VARINFO first valid values in YY dataset,format YYYYMMDD)
             continue
-        
+
         # fix members for TS and SWC
         if ((v_name.startswith('TS_F_MDS_'))or(v_name.startswith('SWC_F_MDS_'))):
             members = v_name.replace('_F_MDS_','_')
@@ -757,7 +758,7 @@ def run_var_info(zipfilename, path_file_varinfo=None, path_file_data=None, path_
                 xx_s = [xx]
             xx_s = [xx2.replace('(','').strip() for xx2 in xx_s]
             members_s[nS] = ','.join(xx_s)
-            
+
             log.info('variable %s is calculate by: %s' % (v_name,' or '.join(members_s)))
             if not isinstance(members_s,list):
                 members_s = [members_s]
@@ -781,7 +782,7 @@ def run_var_info(zipfilename, path_file_varinfo=None, path_file_data=None, path_
                         log.warning('      %s MISSING in DATA files, GROUP IS NOT USED %s' % (xx,'(try to use other variable)' if len(members_s) > 1 else ''))
                         break
                     log.info('      %s found in DATA files of GROUP_ID' % (xx))
-                
+
                 if ck_col == 0:
                     break
                 # get group of variable in calendar of GROUP_IDs
@@ -830,7 +831,7 @@ def run_var_info(zipfilename, path_file_varinfo=None, path_file_data=None, path_
                 nr_keys = len(list(df_varinfo1.keys()))
                 if not 'k%d' % nr_keys in list(df_varinfo1.keys()):
                     df_varinfo1['k%d' % nr_keys] = df_data_grp_tmp.loc[tmpQ]
-            
+
         for kz,idx_q in list(df_varinfo1.items()):
             temp_df_varinfo_all = []
             temp_df_varinfo_all_original = []
@@ -868,7 +869,7 @@ def run_var_info(zipfilename, path_file_varinfo=None, path_file_data=None, path_
                 temp_df_varinfo_all_original = pd.concat(temp_df_varinfo_all_original,axis=1,ignore_index=False)
 
             # create string to insert in BIF
-            temp_df_varinfo_all['merge'] = numpy.NaN
+            temp_df_varinfo_all['merge'] = numpy.nan
             for idx_all in temp_df_varinfo_all.index:
                 if idx_all == 'VAR_INFO_HEIGHT':
                     vh = temp_df_varinfo_all.loc[idx_all].dropna()
@@ -912,13 +913,13 @@ def run_var_info(zipfilename, path_file_varinfo=None, path_file_data=None, path_
             BIF['VARIABLE_GROUP'].append('GRP_VAR_INFO')
             BIF['VARIABLE'].append('VAR_INFO_VARNAME')
             BIF['DATAVALUE'].append(v_name)
-            
+
             BIF['SITE_ID'].append(pipeline_infos['sitecode'])
             BIF['GROUP_ID'].append(cnt_grp)
             BIF['VARIABLE_GROUP'].append('GRP_VAR_INFO')
             BIF['VARIABLE'].append('VAR_INFO_UNIT')
             BIF['DATAVALUE'].append(df_definitions_1['Units'].values[0]) # FROM DEFINITIONS FILE
-            
+
             BIF['SITE_ID'].append(pipeline_infos['sitecode'])
             BIF['GROUP_ID'].append(cnt_grp)
             BIF['VARIABLE_GROUP'].append('GRP_VAR_INFO')
@@ -930,7 +931,7 @@ def run_var_info(zipfilename, path_file_varinfo=None, path_file_data=None, path_
             BIF['VARIABLE_GROUP'].append('GRP_VAR_INFO')
             BIF['VARIABLE'].append('VAR_INFO_DATE')
             BIF['DATAVALUE'].append(temp_df_varinfo_all.loc['VAR_INFO_DATE','merge']) # from VAR_INFO
-            
+
             for info_to_add in ['VAR_INFO_COMMENT','VAR_INFO_AGG_NUMLOC','VAR_INFO_HEIGHT','VAR_INFO_MODEL']:
                 if not info_to_add in temp_df_varinfo_all.index:
                     continue

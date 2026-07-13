@@ -51,7 +51,7 @@ def solarang(julian, julian0, lon, lat, one_year):
    zone=val[0]
    lhour=val[1]
    #--- 4) Local apparent time  page 13
-   #--- 
+   #---
    #--- ls     standard longitude (nearest 15 degree meridian)
    #--- le     local longtitude
    #--- lhour  local standard time
@@ -104,7 +104,7 @@ def time_zone(gmt, lon):
          if (zone == 25):
             zone = 1
          i=24
-      i=i+1   
+      i=i+1
    #---
    #--- Calculate change (in number of hours) from GMT time to
    #--- local hour.  Change will be negative for zones < 13 and
@@ -169,7 +169,7 @@ def rmean(binwidth, list):
         else:
             # use all remaining points for the average:
             dlist[i] = N.mean( list[i:] )
-    
+
     return dlist
 
 
@@ -183,7 +183,7 @@ def read_weather_papale(path,name,qc,weather_period,year):
    separateur  = ','
 
    try:
-      fic = open(nomfic, 'r')
+      fic = open(nomfic, 'r', encoding='latin-1')
    except IOError:
       log.debug("The file '{f}' does not exist, will be replaced by missing values".format(f=nomfic))
       length_year=365 + calendar.isleap(int(year))
@@ -237,7 +237,7 @@ def read_weather_papale(path,name,qc,weather_period,year):
 
       Ta_f      = []
       Precip_f  = []
-      Rg_f      = []   
+      Rg_f      = []
       VPD_f     = []
       WS_f      = []
       LWin      = []
@@ -265,12 +265,12 @@ def read_weather_papale(path,name,qc,weather_period,year):
 
          if((qc==1)and(float(colonnes[index_VPD_fqc])!=1.)):
             VPD_f.append(-9999)
-         else:   
+         else:
             VPD_f.append(colonnes[index_VPD_f])
 
          if((qc==1)and(float(colonnes[index_WS_fqc])!=1.)):
             WS_f.append(-9999)
-         else:         
+         else:
             WS_f.append(colonnes[index_WS_f])
 
          if((qc==1)and(float(colonnes[index_LWin_fqc])!=1.)):
@@ -285,7 +285,7 @@ def read_weather_papale(path,name,qc,weather_period,year):
 
          if((qc==1)and(float(colonnes[index_Pa_fqc])!=1.)):
             Pa_f.append(-9999)
-         else:         
+         else:
             Pa_f.append(colonnes[index_Pa_f])
 
 
@@ -294,8 +294,8 @@ def read_weather_papale(path,name,qc,weather_period,year):
       Rg_f=N.array(Rg_f,float)
       VPD_f=N.array(VPD_f,float)
       WS_f=N.array(WS_f,float)
-      LWin=N.array(LWin,float)   
-      LWin_calc=N.array(LWin_calc,float)  
+      LWin=N.array(LWin,float)
+      LWin_calc=N.array(LWin_calc,float)
       Pa_f=N.array(Pa_f,float)
 
       # Correct for abnormal Rg negative values
@@ -314,22 +314,22 @@ def read_weather_papale(path,name,qc,weather_period,year):
       WVP=N.ones(len(Ta_f))*-9999
       for i in range(len(VPD_f)):
          if((VPD_f[i] != -9999)and(Ta_f[i]!=-9999)):
-            # Magnus Tetens (Murray, 1967) http://cires.colorado.edu/~voemel/vp.html      
+            # Magnus Tetens (Murray, 1967) http://cires.colorado.edu/~voemel/vp.html
             if(Ta_f[i]<273.15):
                eg=c74*N.exp(c70*(Ta_f[i]-273.15)/(Ta_f[i]-c71))
             else:
                eg=c74*N.exp(c72*(Ta_f[i]-273.15)/(Ta_f[i]-c73))
 
             WVP[i]=(eg-VPD_f[i])
-      
+
       fic.close()
-      
+
    weather= [Ta_f.tolist(), Pa_f.tolist(), VPD_f.tolist(), WS_f.tolist(), Precip_f.tolist(), Rg_f.tolist(), LWin.tolist(),LWin_calc.tolist()]
-   
+
    return weather
 # end function
 #-------------------------------------------------------------------------------------------
-  
+
 
 def read_ERA5_da_clusterFR(sitecode,year_start=1981,year_end=2022,dir_input_era5='',pixel='',dataset_name=''):
   # importa il file ERA5 scaricato dal clusterFR
@@ -367,7 +367,7 @@ def read_ERA5_da_clusterFR(sitecode,year_start=1981,year_end=2022,dir_input_era5
           year_f = (int) (os.path.basename(f).split('__')[3].replace('.csv',''))
       era5_file_input_dict['file'].append(str(os.path.join(root,f)))
       era5_file_input_dict['year'].append(year_f)
-  
+
   era5_file_input_dict = pd.DataFrame.from_dict(era5_file_input_dict)
   era5_file_input_dict = era5_file_input_dict.sort_values(by=['year'])
 
@@ -399,7 +399,7 @@ def read_ERA5_da_clusterFR(sitecode,year_start=1981,year_end=2022,dir_input_era5
     log.debug('Opening file (%d): %s ' % (cnt_f, f_era5))
     cnt_f = cnt_f - 1
 
-    with open(f_era5) as f:
+    with open(f_era5, encoding='latin-1') as f:
       f_input = f.readlines()
       log.debug('Number of items in ERA5 input file: {s}'.format(s=len(f_input[0].replace('\n','').split(','))))
     # [Ta_f.tolist(), Pa_f.tolist(), VPD_f.tolist(), WS_f.tolist(), Precip_f.tolist(), Rg_f.tolist(), LWin.tolist(),LWin_calc.tolist()]
@@ -409,7 +409,7 @@ def read_ERA5_da_clusterFR(sitecode,year_start=1981,year_end=2022,dir_input_era5
       else:
         for k in range(len(clim)):
           clim[k].extend(f_input[k].replace('\n','').split(','))
-     
+
   for k in range(len(clim)):
     clim[k] = N.array(clim[k],float)
 
@@ -465,7 +465,7 @@ def write_csv(weather_gapfill,year_start,year_end,weather_period,name,path):
    for j in range(year_end-year_start+1):
       year=year_start+j
       #print(os.path.join(path,name+'_'+str(year)+'.csv'))
-      fic = open(os.path.join(path,name+'_'+str(year)+'.csv'), 'w')
+      fic = open(os.path.join(path,name+'_'+str(year)+'.csv'), 'w', encoding='utf-8')
       for i in range(len(weather_out)-1):
          fic.write("%s," % (label_text[i]))
       fic.write("%s" % (label_text[len(weather_out)-1]))
@@ -487,7 +487,7 @@ def write_csv(weather_gapfill,year_start,year_end,weather_period,name,path):
          fic.write("\n")
          ind=ind+1
 
-      fic.close() 
+      fic.close()
 
 
 #-------------------------------------------------------------------------------------------
@@ -569,7 +569,7 @@ def correlation(x, y, weights=None, centered=1, biased=1):
 # functions previously in write_stat.py
 def write_stat(weather,clim_nogap,weather_clim_period_nogap,timeshift,weather_period,path,name):
     #fic=open(path+'stat_'+name+'.txt', 'w')
-    fic=open(os.path.join(path,'stat_'+name+'.txt'), 'w')
+    fic=open(os.path.join(path,'stat_'+name+'.txt'), 'w', encoding='utf-8')
 
     fic.write("Var,Unit,Percentage of Gaps,Slope,Intercept,RMSEbc,RMSEac,Corr,Mean,Std,MAEbc,MAEac\n")
 
@@ -584,7 +584,7 @@ def write_stat(weather,clim_nogap,weather_clim_period_nogap,timeshift,weather_pe
       elif(k==id_vpd):
           # Conversion from Pa to hPa
           a=clim_nogap[k]/100.
-          b=weather_clim_period_nogap[k]/100.          
+          b=weather_clim_period_nogap[k]/100.
       elif(k==id_tair):
           # Conversion from Kelvin to Celsius
           a=clim_nogap[k]-273.15
@@ -596,7 +596,7 @@ def write_stat(weather,clim_nogap,weather_clim_period_nogap,timeshift,weather_pe
       else:
           a=clim_nogap[k]
           b=weather_clim_period_nogap[k]
-          
+
       if((k==id_swdown)or(k==id_ws)):
          if(len(a)==0):
             stat=N.zeros(2,float)
@@ -673,7 +673,7 @@ def write_stat(weather,clim_nogap,weather_clim_period_nogap,timeshift,weather_pe
 
 def write_stat_30min(weather,weather_gapfill,timeshift,weather_period,path,name):
     #fic=open(path+'stat30_'+name+'.txt', 'w')
-    fic=open(os.path.join(path,'stat30_'+name+'.txt'), 'w')
+    fic=open(os.path.join(path,'stat30_'+name+'.txt'), 'w', encoding='utf-8')
 
     fic.write("Var,Unit,Percentage of Gaps,Slope,Intercept,RMSE,Corr\n")
 
@@ -692,7 +692,7 @@ def write_stat_30min(weather,weather_gapfill,timeshift,weather_period,path,name)
       elif(k==id_vpd):
           # Conversion from Pa to hPa
           a=model/100.
-          b=data/100.          
+          b=data/100.
       elif(k==id_tair):
           # Conversion from Kelvin to Celsius
           a=model-273.15
@@ -704,7 +704,7 @@ def write_stat_30min(weather,weather_gapfill,timeshift,weather_period,path,name)
       else:
           a=model
           b=data
-          
+
 #      if(k==id_swdown):
 #         if(len(a)==0):
 #            stat=N.zeros(2)
@@ -739,7 +739,7 @@ def write_stat_30min(weather,weather_gapfill,timeshift,weather_period,path,name)
       else:
          slope=1
          intercept=0
-           
+
       fic.write("%s," % label_var_fluxnet[k])
       fic.write("%s," % label_units_fluxnet[k])
       fic.write("%4.2f," % val1)

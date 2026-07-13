@@ -63,7 +63,7 @@ def create_config(dir_files, file_config_name, pixel, dir_meteo_era, era_first_y
             if ff.endswith('.zip'):
                 continue
             log.debug('Create configuration from file: %s' % os.path.join(root1,ff))
-            with open(os.path.join(root1,ff)) as fm:
+            with open(os.path.join(root1,ff), encoding='latin-1') as fm:
                 for line in fm.readlines():
                     line = line.replace('\n','').replace('\r','')
                     if line.startswith('site,'):
@@ -81,7 +81,7 @@ def create_config(dir_files, file_config_name, pixel, dir_meteo_era, era_first_y
             break
         break
 
-    with open(file_config_name,'w') as fo:
+    with open(file_config_name,'w', encoding='utf-8') as fo:
         str_config = [
             '# directory dove trovo i file *_qca_synth_allvars_*.csv',
             'name_path_weather  = %s' % os.path.join(dir_files, dir_input),
@@ -101,7 +101,7 @@ def create_config(dir_files, file_config_name, pixel, dir_meteo_era, era_first_y
         str_config.append('timeres = %s' % site_timeres)
         str_config.append('pixel = %s' % pixel)
         fo.write('\n'.join(str_config))
-                 
+
     log.debug('Wrote file: %s' % file_config_name)
 
 
@@ -116,13 +116,13 @@ def run(dir_era5_co, dir_input, dir_output, era_first_year=ERA_FIRST_YEAR_INT, e
     '''
 
     start_run = datetime.datetime.now()
-    
+
     # # directory degli input ERA5 da COPERNICUS
     # dir_era5_co = r'./ERA5_global_nc_for_downscaling_monthly' # r'f:\test_downscaling\input_era_CO'
-    
+
     # # directory dove sposto i risultati del downscaling
     # dir_output = '/home/c.trotta/output_downscaling_2023/'
-    
+
     # # directory dove trovo i file per qc_auto
     # # la struttura della cartella e':
     # #   dir_input_00\ <directory del sito\>\00_fp_dataset\
@@ -143,17 +143,17 @@ def run(dir_era5_co, dir_input, dir_output, era_first_year=ERA_FIRST_YEAR_INT, e
     # applico qc_auto a tutti i dataset scaricati con FPcreator
     # prima di qc_auto applico i range scaricati dalla tabella SQL
 
-    # creo il file di configurazione e lancio il downscaling    
+    # creo il file di configurazione e lancio il downscaling
     lista_dir_ok = set()
     list_all_file, list_all_file_size = get_all_files(dir_input, recursive=True)
     for fname in list_all_file:
         if '_qca_meteo_' in fname:
-            if os.path.basename(os.path.dirname(os.path.dirname(fname))) in dir_input: 
+            if os.path.basename(os.path.dirname(os.path.dirname(fname))) in dir_input:
                 lista_dir_ok.add(os.path.dirname(os.path.dirname(fname)))
-    
+
     lista_dir_ok = list(lista_dir_ok)
     log.debug('Directories with results: {s}'.format(s=lista_dir_ok))
-    
+
     item_gap_filling = []
     item_gap_filling_nook = []
 
@@ -162,7 +162,7 @@ def run(dir_era5_co, dir_input, dir_output, era_first_year=ERA_FIRST_YEAR_INT, e
     for ff in lista_dir_ok:
         sitecode = os.path.basename(ff).split('_')[0]
         log.debug('Found site code ({s}) in path ({p})'.format(s=sitecode, p=ff))
-        for pixel in combi_pixel:                
+        for pixel in combi_pixel:
             # controllo il numero di file ERA5
             nr_y = 1
             for y in range(era_first_year, era_last_year + 1):
@@ -175,7 +175,7 @@ def run(dir_era5_co, dir_input, dir_output, era_first_year=ERA_FIRST_YEAR_INT, e
                         os.remove(fnT)
 
                 nr_y = nr_y * ((os.path.exists(fn)or(os.path.exists(fnT))))
-                
+
                 if nr_y == 0:
                     msg = 'Missing path: %s' % fn
                     log.critical(msg)
@@ -196,7 +196,7 @@ def run(dir_era5_co, dir_input, dir_output, era_first_year=ERA_FIRST_YEAR_INT, e
             #gapfilling(file_config_name)
             #raise Exception('EXIT')
             item_gap_filling.append([file_config_name])
-            
+
             # log.debug(os.path.join(dict_config['name_path_out'],'stat_%s.txt' % dict_config['Site']))
             # df_stat = pd.read_csv(os.path.join(dict_config['name_path_out'],'stat_%s.txt' % dict_config['Site']))
             # df_stat['Site'] = dict_config['Site']
@@ -213,11 +213,11 @@ def run(dir_era5_co, dir_input, dir_output, era_first_year=ERA_FIRST_YEAR_INT, e
         msg = 'Multiple sites/files ({n}) to gapfill in single-site execution mode:'.format(n=len(item_gap_filling))
         log.critical(msg)
         raise ONEFluxError(msg)
-    else: 
+    else:
         msg = 'Incorrect number of items ({n}) to gapfill:'.format(n=len(item_gap_filling))
         log.critical(msg)
         raise ONEFluxError(msg)
-                
+
     # df_stat_t.to_csv(os.path.join(dir_main,'stat_summary.csv'),index=False)
     # log.debugnew_monthly('\nwrite file: %s' % os.path.join(dir_main,'stat_summary.csv'))
 
@@ -282,7 +282,7 @@ def run(dir_era5_co, dir_input, dir_output, era_first_year=ERA_FIRST_YEAR_INT, e
                                     df_dict['max_v'].append(df_ff_valid[col].max())
                                 df_dict = pd.DataFrame.from_dict(df_dict)
                                 data02_max_min.append(df_dict)
-                    
+
                 break
         break
 
@@ -328,4 +328,3 @@ if __name__ == "__main__":
     end_process = datetime.datetime.now()
     elap_process = end_process - start_process
     log.debug('Process time: Start: %s, finish: %s, total runtime: %s' % (start_process, end_process, elap_process))
-    
